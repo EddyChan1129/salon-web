@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { shapes } from "../salon";
 import { FaceDrawing } from "./editorial";
 
@@ -35,6 +35,9 @@ const questions = [
 export function ShapeQuiz() {
   const [answers, setAnswers] = useState<number[]>([]);
   const [choice, setChoice] = useState<number | null>(null);
+  const prompt = useRef<HTMLLegendElement>(null);
+  const result = useRef<HTMLParagraphElement>(null);
+  const previousStep = useRef(0);
   const question = questions[answers.length];
   const outcome = shapes.map((shape) => ({
     ...shape,
@@ -42,13 +45,19 @@ export function ShapeQuiz() {
   })).sort((a, b) => b.score - a.score);
   const matches = outcome.filter((shape) => shape.score === outcome[0].score);
 
+  useEffect(() => {
+    if (previousStep.current === answers.length) return;
+    previousStep.current = answers.length;
+    (prompt.current ?? result.current)?.focus();
+  }, [answers.length]);
+
   return (
-    <section className="quiz-section section-pad" id="quiz">
-      <div className="frame quiz-layout">
+    <section className="quiz-section" id="quiz" aria-labelledby="quiz-title">
+      <div className="quiz-layout">
         <div className="section-heading">
-          <p className="eyebrow">Face shape questionnaire</p>
-          <h2>Look a little<br /><em>closer.</em></h2>
-          <p>Pull your hair back and check your outline in a mirror. Choose the closest answer for each feature.</p>
+          <h2 id="quiz-title">Find your face shape</h2>
+          <p className="quiz-note">Three questions · No photo needed</p>
+          <p>Pull your hair back and look in a mirror. Choose the closest answer for each feature.</p>
         </div>
         <div className="quiz-panel">
           {question ? (
@@ -58,9 +67,9 @@ export function ShapeQuiz() {
               setAnswers([...answers, choice]);
               setChoice(null);
             }}>
-              <p className="fine-print" aria-live="polite">Question {answers.length + 1} of {questions.length}</p>
+              <p id="quiz-progress" className="fine-print">Question {answers.length + 1} of {questions.length}</p>
               <fieldset>
-                <legend>{question.title}</legend>
+                <legend tabIndex={-1} ref={prompt} aria-describedby="quiz-progress">{question.title}</legend>
                 {question.answers.map(([label], index) => (
                   <label className="choice" key={label}>
                     <input name="shape-answer" type="radio" checked={choice === index} onChange={() => setChoice(index)} />
@@ -77,10 +86,10 @@ export function ShapeQuiz() {
               </div>
             </form>
           ) : (
-            <div aria-live="polite">
-              <p className="fine-print">Your closest {matches.length === 1 ? "match" : "matches"}</p>
+            <div>
+              <p className="fine-print" tabIndex={-1} ref={result}>Your closest {matches.length === 1 ? "match" : "matches"}</p>
               <div className="quiz-matches">
-                {matches.map((shape) => <Link href={`/discover/${shape.id}`} key={shape.id}><FaceDrawing shape={shape.id} /><span>{shape.name}</span></Link>)}
+                {matches.map((shape) => <Link href={`/discover/${shape.id}`} key={shape.id}><FaceDrawing shape={shape.id} /><span>{shape.name} guide</span></Link>)}
               </div>
               <p>Face shapes often overlap. Use these guides to explore the features you’d like to highlight.</p>
               <button type="button" className="text-link" onClick={() => setAnswers([])}>Start again</button>

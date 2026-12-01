@@ -36,7 +36,7 @@ export default async function ShapeGuide({ params }: PageProps<"/discover/[shape
               <div><dt>Fringe</dt><dd>{guide.fringe}</dd></div>
               <div><dt>What to consider</dt><dd>{guide.tradeoff}</dd></div>
             </dl>
-            <Link href="/booking" className="button button-dark">Book an appointment</Link>
+            <Link href="/booking" className="button button-dark">Preview booking</Link>
           </div>
         </div>
       </div>

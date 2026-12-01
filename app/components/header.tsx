@@ -15,7 +15,7 @@ export function Header() {
   }
 
   return (
-    <header className="site-header" data-hero-enter>
+    <header className="site-header" data-home={pathname === "/" || undefined}>
       <div className="frame header-inner">
         <Wordmark />
         <nav className="desktop-nav" aria-label="Main navigation">
@@ -26,7 +26,7 @@ export function Header() {
           ))}
         </nav>
         <div className="header-actions">
-          <Link href="/booking" className="button button-outline header-book">Book now</Link>
+          <Link href="/booking" className="button button-outline header-book">Preview booking</Link>
           <button className="menu-toggle" type="button" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
             <span /><span />
           </button>
@@ -40,7 +40,7 @@ export function Header() {
         <nav aria-label="Mobile navigation">
           <Link href="/" onClick={closeAfterSelection}>Home</Link>
           {navigation.map((item) => <Link key={item.href} href={item.href} onClick={closeAfterSelection}>{item.label}</Link>)}
-          <Link className="menu-book" href="/booking" onClick={closeAfterSelection}>Book now</Link>
+          <Link className="menu-book" href="/booking" onClick={closeAfterSelection}>Preview booking</Link>
         </nav>
       </dialog>
     </header>

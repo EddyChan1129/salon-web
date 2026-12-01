@@ -12,7 +12,7 @@ export default function Services() {
       </PageHeading>
       <section className="frame service-directory" aria-label="Services and sample prices">
         <ServiceRows items={services} />
-        <p className="fine-print">Sample prices in HKD. Timing and pricing vary with the stylist, hair length and service.</p>
+        <p className="fine-print">Starting prices in HKD. Your estimate includes any hair-length or stylist adjustments.</p>
       </section>
     </main>
   );

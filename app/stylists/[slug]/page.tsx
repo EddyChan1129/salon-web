@@ -33,7 +33,7 @@ export default async function StylistProfile({ params }: PageProps<"/stylists/[s
               <div><dt>Languages</dt><dd>{stylist.languages}</dd></div>
               <div><dt>Services</dt><dd className="link-group">{services.filter((item) => stylist.services.includes(item.id)).map((item) => <Link key={item.id} href={bookingLink({ service: item.id, stylist: stylist.id })}>{item.name}</Link>)}</dd></div>
             </dl>
-            <Link href={bookingLink({ stylist: stylist.id })} className="button button-dark">Book this stylist</Link>
+            <Link href={bookingLink({ stylist: stylist.id })} className="button button-dark">Preview booking with this stylist</Link>
           </div>
         </div>
       </div>

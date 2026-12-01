@@ -37,7 +37,7 @@ export default async function WorkDetail({ params }: PageProps<"/portfolio/[slug
               <div><dt>Service</dt><dd>{service?.name}</dd></div>
               <div><dt>Styling at home</dt><dd>{work.maintenance}</dd></div>
             </dl>
-            <Link href={bookingLink({ look: work.id, service: work.service, stylist: work.stylist })} className="button button-dark">Book this hairstyle</Link>
+            <Link href={bookingLink({ look: work.id, service: work.service, stylist: work.stylist })} className="button button-dark">Preview booking for this look</Link>
           </div>
         </div>
       </div>

@@ -22,13 +22,13 @@ export function Photo({ src, alt, sizes = "(max-width: 720px) 100vw, 50vw", prel
 }
 
 export function PageHeading({ label, children, description }: {
-  label: string;
+  label?: string;
   children: ReactNode;
   description?: string;
 }) {
   return (
     <header className="page-heading frame">
-      <p className="eyebrow">{label}</p>
+      {label && <p className="eyebrow">{label}</p>}
       <h1>{children}</h1>
       {description && <p className="page-description">{description}</p>}
     </header>
@@ -57,12 +57,24 @@ export function ShapeGrid() {
   return (
     <div className="shape-grid">
       {shapes.map((shape) => (
-        <Link key={shape.id} href={`/discover/${shape.id}`} className="shape-tile" data-reveal="shape">
+        <Link key={shape.id} href={`/discover/${shape.id}`} className="shape-tile">
           <FaceDrawing shape={shape.id} />
           <span>{shape.name}</span>
         </Link>
       ))}
     </div>
+  );
+}
+
+export function ShapeDirectory() {
+  return (
+    <section className="shape-directory" aria-labelledby="shape-directory-title">
+      <div className="shape-directory-heading">
+        <h2 id="shape-directory-title">Face shape guides</h2>
+        <p>Already know your shape? Choose a guide.</p>
+      </div>
+      <ShapeGrid />
+    </section>
   );
 }
 
@@ -101,8 +113,11 @@ export function ServiceRows({ items }: { items: Service[] }) {
       {items.map((service) => (
         <Link className="service-row" key={service.id} href={bookingLink({ service: service.id })}>
           <div><h3>{service.name}</h3><p>{service.description}</p></div>
-          <span className="service-duration">{service.duration} min</span>
-          <span className="service-price">From {priceLabel(service.price)}{service.consultation && <small>Consultation required</small>}</span>
+          <div className="service-terms">
+            <span className="service-price">From {priceLabel(service.price)}</span>
+            <span className="service-duration">{service.duration} min{service.consultation && " · Consultation required"}</span>
+          </div>
+          <span className="service-action">Preview service</span>
         </Link>
       ))}
     </div>
@@ -113,9 +128,8 @@ export function ClosingCTA() {
   return (
     <section className="closing">
       <div className="frame">
-        <p className="eyebrow">Reservations</p>
-        <h2 data-reveal="text">Your next chapter<br /><em>begins here.</em></h2>
-        <Link className="button button-light" href="/booking">Book an appointment</Link>
+        <h2>Bring a look to<br /><em>your appointment.</em></h2>
+        <Link className="button button-light" href="/booking">Preview booking</Link>
       </div>
     </section>
   );
@@ -129,7 +143,7 @@ export function Footer() {
           <div><Wordmark /><p>Japanese-inspired hair atelier</p></div>
           <nav aria-label="Footer">
             {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-            <Link href="/booking">Booking</Link>
+            <Link href="/booking">Preview booking</Link>
           </nav>
         </div>
         <div className="footer-bottom"><span>© Nagi Hair Atelier</span><span>Design preview</span></div>
