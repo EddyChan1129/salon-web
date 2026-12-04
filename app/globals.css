@@ -43,6 +43,14 @@ h2 { font-size: clamp(3.25rem, 6.55vw, 7.1rem); }
 h3 { font-size: clamp(1.6rem, 2.9vw, 2.45rem); line-height: 1.05; letter-spacing: -0.025em; }
 em { font-weight: 400; }
 
+html:lang(yue) {
+  --serif: "Newsreader Variable", Georgia, "Noto Serif CJK HK", "Songti TC", serif;
+  --sans: "DM Sans Variable", "PingFang HK", "Noto Sans CJK HK", "Microsoft JhengHei", Arial, sans-serif;
+}
+html:lang(yue) h1, html:lang(yue) h2 { line-height: 1.16; letter-spacing: -0.015em; }
+html:lang(yue) em { font-style: normal; }
+html:lang(yue) .hero h1 { font-size: clamp(3.25rem, 7.2vw, 7.5rem); line-height: 1.12; }
+
 .frame {
   width: calc(100% - 2 * var(--gutter));
   max-width: 100rem;
@@ -141,6 +149,8 @@ a:hover .photo img { scale: 1.035; }
 .desktop-nav a:hover, .desktop-nav a[aria-current] { color: var(--accent); }
 .header-actions { gap: 0.9rem; justify-content: flex-end; }
 .header-book { min-height: 2.7rem; padding-inline: 1.4rem; white-space: nowrap; }
+.language-switch { min-width: 2.75rem; min-height: 2.75rem; font-size: 0.825rem; white-space: nowrap; }
+.language-switch:hover { color: var(--accent); }
 .menu-toggle { display: none; }
 .mobile-menu {
   position: fixed;
@@ -467,6 +477,7 @@ select {
   .hero { display: flex; flex-direction: column; align-items: stretch; gap: 1.7rem; padding-top: 2.6rem; padding-bottom: 2.6rem; }
   .hero-copy { align-self: start; padding-bottom: 0; }
   .hero h1 { font-size: clamp(3.95rem, 15.5vw, 7.15rem); line-height: 0.88; }
+  html:lang(yue) .hero h1 { font-size: clamp(3rem, 13vw, 5.7rem); }
   .hero-description { margin-top: 1.1rem; }
   .hero-actions { margin-top: 1.1rem; }
   .hero-photo .photo { height: auto; aspect-ratio: 1.04; }
@@ -512,6 +523,11 @@ select {
   .portfolio-filters label { flex: 1 1 7rem; }
   .portfolio-filters select { min-width: 0; }
   .detail-list > div { grid-template-columns: 6.5rem minmax(0, 1fr); }
+}
+
+@media (max-width: 400px) {
+  .header-actions { gap: 0.45rem; }
+  .header-book { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

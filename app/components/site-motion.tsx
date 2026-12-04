@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "./language";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
@@ -22,6 +23,7 @@ function afterPagePaint(setup: () => void) {
 }
 
 export function SiteMotion() {
+  const { language, t } = useLanguage();
   const pathname = usePathname();
   const opening = useRef<HTMLDialogElement>(null);
   const firstPath = useRef(pathname);
@@ -127,10 +129,10 @@ export function SiteMotion() {
   }, [pathname]);
 
   return (
-    <dialog className="opening" ref={opening} aria-label="Nagi opening animation">
-      <div className="opening-type" aria-hidden="true">Welcome to Nagi</div>
-      <p className="opening-statement">Beauty begins <em>with you.</em></p>
-      <button className="text-link opening-skip" type="button">Skip intro</button>
+    <dialog className="opening" ref={opening} aria-label={t("Nagi opening animation")}>
+      <div className="opening-type" aria-hidden="true">{t("Welcome to Nagi")}</div>
+      <p className="opening-statement">{t("Beauty begins")} <em>{language === "en" ? "with you." : "由你開始。"}</em></p>
+      <button className="text-link opening-skip" type="button">{t("Skip intro")}</button>
     </dialog>
   );
 }

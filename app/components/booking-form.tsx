@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "./language";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -28,6 +29,7 @@ type ContactField = (typeof contactFields)[number]["name"];
 const subscribe = () => () => {};
 
 export function BookingFromLink() {
+  const { t } = useLanguage();
   const search = useSearchParams();
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const look = works.find((work) => work.id === search.get("look"));
@@ -37,9 +39,14 @@ export function BookingFromLink() {
   const stylist = stylists.find((item) => item.id === requestedStylist && (!service || item.services.includes(service.id)));
   const storageKey = `nagi-booking-v1:${look?.id ?? ""}:${service?.id ?? ""}:${stylist?.id ?? ""}`;
 
-  if (!ready) return <p className="frame fine-print">Loading appointment options…</p>;
+  if (!ready) return <p className="frame fine-print">{t("Loading appointment options…")}</p>;
   return <BookingForm key={storageKey} storageKey={storageKey} initialService={service?.id ?? ""} initialStylist={stylist?.id ?? ""} look={look} />;
 }
+
+const dateFormatters = {
+  "yue-Hant-HK": new Intl.DateTimeFormat("zh-HK", { timeZone: "Asia/Hong_Kong", weekday: "short", day: "numeric", month: "short" }),
+  en: new Intl.DateTimeFormat("en-HK", { timeZone: "Asia/Hong_Kong", weekday: "short", day: "numeric", month: "short" }),
+};
 
 function BookingForm({ storageKey, initialService, initialStylist, look }: {
   storageKey: string;
@@ -47,6 +54,7 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
   initialStylist: string;
   look?: (typeof works)[number];
 }) {
+  const { language, t } = useLanguage();
   const [dates] = useState(sampleDates);
   const initialDraft: BookingDraft = {
     step: look && initialService && initialStylist ? 2 : 0,
@@ -83,6 +91,8 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
   const duration = service ? service.duration + length.minutes : 0;
   const price = service ? service.price + length.adjustment + (stylist?.adjustment ?? 0) : 0;
   const date = dates.find((item) => item.id === dateId);
+  const dateFormatter = dateFormatters[language];
+  const appointmentTime = date && time ? t("{date} at {time} HKT", { date: dateFormatter.format(new Date(date.id)), time }) : undefined;
   const availableStylists = stylists.filter((item) => !service || item.services.includes(service.id));
 
   useEffect(() => {
@@ -116,62 +126,62 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
     updateDraft({ step: step + 1 });
   }
 
-  const estimate = service ? `${service.consultation ? "From " : ""}${priceLabel(price)}` : undefined;
+  const estimate = service ? (service.consultation ? t("From {price}", { price: priceLabel(price) }) : priceLabel(price)) : undefined;
   const adjustments = [
-    [`${length.name} hair`, length.adjustment],
-    [stylist?.name ?? "Stylist", stylist?.adjustment ?? 0],
+    [t("{length} hair", { length: t(length.name) }), length.adjustment],
+    [stylist?.name ?? t("Stylist"), stylist?.adjustment ?? 0],
   ] as const;
 
   const summary = [
-    ["Service", service?.name],
-    ["Stylist", stylist?.name ?? "Any available stylist"],
-    ["Hair length", length.name],
-    ["Date & time", date && time ? `${date.label}, ${time} HKT` : undefined],
-    ["Duration", duration ? `${duration} min` : undefined],
+    ["Service", service && t(service.name)],
+    ["Stylist", stylist?.name ?? t("Any available stylist")],
+    ["Hair length", t(length.name)],
+    ["Date & time", appointmentTime],
+    ["Duration", duration ? t("{minutes} min", { minutes: duration }) : undefined],
     ["Estimate", estimate],
-  ];
+  ] as const;
 
   return (
     <div className="frame booking-layout">
       <div className="booking-step-heading">
-        <ol className="booking-progress" aria-label="Booking progress">
+        <ol className="booking-progress" aria-label={t("Booking progress")}>
           {steps.map(([label], index) => (
-            <li key={label} aria-current={index === step ? "step" : undefined} data-done={index < step}>{label}</li>
+            <li key={label} aria-current={index === step ? "step" : undefined} data-done={index < step}>{t(label)}</li>
           ))}
         </ol>
-        <h2 ref={heading} tabIndex={-1}>{cancelled ? "Preview cancelled." : steps[step][1]}</h2>
-        <p className="fine-print">Step {step + 1} of {steps.length}</p>
+        <h2 ref={heading} tabIndex={-1}>{t(cancelled ? "Preview cancelled." : steps[step][1])}</h2>
+        <p className="fine-print">{t("Step {step} of {total}", { step: step + 1, total: steps.length })}</p>
       </div>
 
-      <aside className="booking-aside" aria-label="Appointment summary">
+      <aside className="booking-aside" aria-label={t("Appointment summary")}>
         <div className="booking-overview">
           {look && <Photo src={look.image} alt="" sizes="72px" />}
           <div className="booking-selection">
-            {look ? <Link href={`/portfolio/${look.id}`}>{look.name}</Link> : <h3>Your appointment</h3>}
-            {service && <p>{service.name} · {stylist?.name ?? "Any available stylist"} · {duration} min</p>}
+            {look ? <Link href={`/portfolio/${look.id}`}>{t(look.name)}</Link> : <h3>{t("Your appointment")}</h3>}
+            {service && <p>{t(service.name)} · {stylist?.name ?? t("Any available stylist")} · {t("{minutes} min", { minutes: duration })}</p>}
           </div>
-          {estimate && !cancelled && <p className="booking-estimate" aria-live="polite"><span>Estimate</span><strong>{estimate}</strong></p>}
+          {estimate && !cancelled && <p className="booking-estimate" aria-live="polite"><span>{t("Estimate")}</span><strong>{estimate}</strong></p>}
         </div>
-        {cancelled ? <p className="fine-print">Cancelled</p> : (
+        {cancelled ? <p className="fine-print">{t("Cancelled")}</p> : (
           <>
-            {date && time && <p className="fine-print booking-selected-time">{date.label} · {time} HKT</p>}
-            <p className="fine-print booking-notice" role="status">{scheduleNotice}</p>
+            {appointmentTime && <p className="fine-print booking-selected-time">{appointmentTime}</p>}
+            <p className="fine-print booking-notice" role="status">{t(scheduleNotice)}</p>
             {service && (
               <details className="booking-price-details">
-                <summary>Price breakdown</summary>
+                <summary>{t("Price breakdown")}</summary>
                 <dl>
-                  <div><dt>{service.name}</dt><dd>{priceLabel(service.price)}</dd></div>
+                  <div><dt>{t(service.name)}</dt><dd>{priceLabel(service.price)}</dd></div>
                   {adjustments.filter(([, value]) => value > 0).map(([label, value]) => (
                     <div key={label}><dt>{label}</dt><dd>+{priceLabel(value)}</dd></div>
                   ))}
                 </dl>
-                {service.consultation && <p className="fine-print">Final price confirmed at consultation.</p>}
+                {service.consultation && <p className="fine-print">{t("Final price confirmed at consultation.")}</p>}
               </details>
             )}
             {step >= 2 && step < 5 && (
               <div className="booking-edit">
-                <button type="button" className="text-link" onClick={() => updateDraft({ step: 0 })}>Change service or length</button>
-                <button type="button" className="text-link" onClick={() => updateDraft({ step: 1 })}>Change stylist</button>
+                <button type="button" className="text-link" onClick={() => updateDraft({ step: 0 })}>{t("Change service or length")}</button>
+                <button type="button" className="text-link" onClick={() => updateDraft({ step: 1 })}>{t("Change stylist")}</button>
               </div>
             )}
           </>
@@ -184,21 +194,21 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
             {step === 0 && (
               <>
                 <fieldset className="booking-options">
-                  <legend className="sr-only">Service</legend>
+                  <legend className="sr-only">{t("Service")}</legend>
                   {services.map((item) => (
                     <label className="choice service-choice" key={item.id}>
                       <input type="radio" name="service" checked={serviceId === item.id} onChange={() => updateService(item.id)} required />
-                      <span>{item.name}<small>{item.duration} min{item.consultation && " · Consultation required"}</small></span>
-                      <span className="choice-meta">Base {priceLabel(item.price)}</span>
+                      <span>{t(item.name)}<small>{t("{minutes} min", { minutes: item.duration })}{item.consultation && ` · ${t("Consultation required")}`}</small></span>
+                      <span className="choice-meta">{t("Base {price}", { price: priceLabel(item.price) })}</span>
                     </label>
                   ))}
                 </fieldset>
-                <label className="booking-length">Hair length
+                <label className="booking-length">{t("Hair length")}
                   <select value={lengthId} onChange={(event) => {
                     if (time) setScheduleNotice("The hair length changed. Select a new time.");
                     updateDraft({ lengthId: event.target.value, time: "" });
                   }}>
-                    {lengths.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
+                    {lengths.map((item) => <option value={item.id} key={item.id}>{t(item.name)}</option>)}
                   </select>
                 </label>
               </>
@@ -206,15 +216,15 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
 
             {step === 1 && (
               <fieldset className="booking-options">
-                <legend className="sr-only">Stylist</legend>
+                <legend className="sr-only">{t("Stylist")}</legend>
                 <label className="choice">
                   <input type="radio" name="stylist" checked={stylistId === ""} onChange={() => updateStylist("")} />
-                  <span>Any available stylist</span>
+                  <span>{t("Any available stylist")}</span>
                 </label>
                 {availableStylists.map((item) => (
                   <label className="choice" key={item.id}>
                     <input type="radio" name="stylist" checked={stylistId === item.id} onChange={() => updateStylist(item.id)} />
-                    <span>{item.name}<small>{item.role}</small></span>
+                    <span>{item.name}<small>{t(item.role)}</small></span>
                     {item.adjustment > 0 && <span className="choice-meta">+{priceLabel(item.adjustment)}</span>}
                   </label>
                 ))}
@@ -223,21 +233,21 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
 
             {step === 2 && (
               <>
-                <p className="fine-print">Sample availability · Hong Kong time</p>
+                <p className="fine-print">{t("Sample availability · Hong Kong time")}</p>
                 <fieldset className="slot-group">
-                  <legend>Available dates</legend>
+                  <legend>{t("Available dates")}</legend>
                   <div className="slot-grid">
                     {dates.map((item) => (
                       <button key={item.id} type="button" className="slot" aria-pressed={dateId === item.id} disabled={!scheduleIsOpen(item.weekday, stylistId)} onClick={() => {
                         if (dateId === item.id) return;
                         updateDraft({ dateId: item.id, time: "" });
-                      }}>{item.label}</button>
+                      }}>{dateFormatter.format(new Date(item.id))}</button>
                     ))}
                   </div>
                 </fieldset>
                 {date && (
                   <fieldset className="slot-group">
-                    <legend>Available times</legend>
+                    <legend>{t("Available times")}</legend>
                     <div className="slot-grid">
                       {sampleTimeSlots.map((slot) => (
                         <button key={slot} type="button" className="slot" aria-pressed={time === slot} disabled={!timeIsOpen(slot, date.weekday, duration)} onClick={() => {
@@ -253,10 +263,10 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
 
             {step === 3 && (
               <div className="booking-fields">
-                <p className="fine-print">Use sample details. Name, phone and email are required.</p>
+                <p className="fine-print">{t("Use sample details. Name, phone and email are required.")}</p>
                 {contactFields.map((field) => (
                   <div className="booking-field" key={field.name}>
-                    <label htmlFor={`contact-${field.name}`}>{field.label}</label>
+                    <label htmlFor={`contact-${field.name}`}>{t(field.label)}</label>
                     <input
                       id={`contact-${field.name}`}
                       type={field.type}
@@ -274,46 +284,46 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
                         setContactErrors((errors) => ({ ...errors, [field.name]: message }));
                       }}
                     />
-                    {contactErrors[field.name] && <p className="booking-field-error" id={`error-${field.name}`}>{contactErrors[field.name]}</p>}
+                    {contactErrors[field.name] && <p className="booking-field-error" id={`error-${field.name}`}>{t(contactErrors[field.name] ?? "")}</p>}
                   </div>
                 ))}
-                <label>Notes (optional)<textarea rows={3} value={details.notes} onChange={(event) => updateDraft({ details: { ...details, notes: event.target.value } })} /></label>
+                <label>{t("Notes (optional)")}<textarea rows={3} value={details.notes} onChange={(event) => updateDraft({ details: { ...details, notes: event.target.value } })} /></label>
               </div>
             )}
 
             {step === 4 && (
               <>
                 <dl className="detail-list booking-review">
-                  {summary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                  <div><dt>Contact</dt><dd>{details.name}<br />{details.phone}<br />{details.email}</dd></div>
-                  {details.notes && <div><dt>Notes</dt><dd>{details.notes}</dd></div>}
+                  {summary.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>)}
+                  <div><dt>{t("Contact")}</dt><dd>{details.name}<br />{details.phone}<br />{details.email}</dd></div>
+                  {details.notes && <div><dt>{t("Notes")}</dt><dd>{details.notes}</dd></div>}
                 </dl>
-                {service?.consultation && <p className="fine-print">The final price would be confirmed during a consultation.</p>}
+                {service?.consultation && <p className="fine-print">{t("The final price would be confirmed during a consultation.")}</p>}
               </>
             )}
 
             <div className="form-actions booking-actions">
-              {step > 0 && <button type="button" className="text-link" onClick={() => updateDraft({ step: step - 1 })}>Back</button>}
-              <button className="button button-dark" type="submit" disabled={(step === 0 && !service) || (step === 2 && !time)}>{step === 4 ? "Confirm preview" : "Continue"}</button>
+              {step > 0 && <button type="button" className="text-link" onClick={() => updateDraft({ step: step - 1 })}>{t("Back")}</button>}
+              <button className="button button-dark" type="submit" disabled={(step === 0 && !service) || (step === 2 && !time)}>{t(step === 4 ? "Confirm preview" : "Continue")}</button>
             </div>
           </form>
         ) : (
           <div className="booking-complete">
             {cancelled ? (
-              <p>The sample appointment has been removed from this preview.</p>
+              <p>{t("The sample appointment has been removed from this preview.")}</p>
             ) : (
               <>
-                <p>Your sample appointment is set for <strong>{date?.label} at {time} HKT</strong>.</p>
-                <p>Preview only. No reservation or email is sent.</p>
+                <p>{t("Your sample appointment is set for")} <strong>{appointmentTime}</strong>{language === "en" ? "." : "。"}</p>
+                <p>{t("Preview only. No reservation or email is sent.")}</p>
                 <div className="form-actions">
-                  <button type="button" className="button button-outline" onClick={() => { updateDraft({ dateId: "", time: "", step: 2 }); }}>Reschedule preview</button>
-                  <button type="button" className="text-link" onClick={() => updateDraft({ cancelled: true, details: emptyDetails })}>Cancel preview</button>
+                  <button type="button" className="button button-outline" onClick={() => { updateDraft({ dateId: "", time: "", step: 2 }); }}>{t("Reschedule preview")}</button>
+                  <button type="button" className="text-link" onClick={() => updateDraft({ cancelled: true, details: emptyDetails })}>{t("Cancel preview")}</button>
                 </div>
               </>
             )}
             <div className="form-actions">
-              <button type="button" className="text-link" onClick={() => setDraft(initialDraft)}>Start a new preview</button>
-              <Link className="text-link" href="/">Return home</Link>
+              <button type="button" className="text-link" onClick={() => setDraft(initialDraft)}>{t("Start a new preview")}</button>
+              <Link className="text-link" href="/">{t("Return home")}</Link>
             </div>
           </div>
         )}

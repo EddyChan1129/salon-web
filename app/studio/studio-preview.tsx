@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "../components/language";
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { Photo } from "../components/editorial";
@@ -8,14 +9,15 @@ import { priceLabel, services, shapes, stylists, works } from "../salon";
 type Look = (typeof works)[number] & { published: boolean; beforeImage?: string; afterImage?: string };
 type View = "Appointments" | "Portfolio" | "Profiles" | "Hours" | "Settings";
 const sampleAppointments = [
-  { id: "first", time: "Friday · 11:30", client: "Sample guest 1", service: "Haircut", stylist: "aki", status: "Confirmed" },
-  { id: "second", time: "Saturday · 14:30", client: "Sample guest 2", service: "Perm", stylist: "ren", status: "Confirmed" },
-  { id: "third", time: "Sunday · 10:00", client: "Sample guest 3", service: "Hair Colour", stylist: "aki", status: "Pending" },
+  { id: "first", day: "Friday", time: "11:30", client: "Sample guest 1", service: "Haircut", stylist: "aki", status: "Confirmed" },
+  { id: "second", day: "Saturday", time: "14:30", client: "Sample guest 2", service: "Perm", stylist: "ren", status: "Confirmed" },
+  { id: "third", day: "Sunday", time: "10:00", client: "Sample guest 3", service: "Hair Colour", stylist: "aki", status: "Pending" },
 ];
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const views: View[] = ["Appointments", "Portfolio", "Profiles", "Hours", "Settings"];
 
 export function StudioPreview() {
+  const { t } = useLanguage();
   const [role, setRole] = useState("admin");
   const [view, setView] = useState<View>("Appointments");
   const [appointments, setAppointments] = useState(sampleAppointments);
@@ -64,44 +66,49 @@ export function StudioPreview() {
   return (
     <div className="frame studio">
       <div className="studio-toolbar">
-        <label>Preview as
+        <label>{t("Preview as")}
           <select value={role} onChange={(event) => {
             setRole(event.target.value);
             setEditing(undefined);
             setNotice("");
             if (view === "Settings") setView("Appointments");
           }}>
-            <option value="admin">Administrator</option>
-            {profiles.map((item) => <option key={item.id} value={item.id}>{item.name} · Stylist</option>)}
+            <option value="admin">{t("Administrator")}</option>
+            {profiles.map((item) => <option key={item.id} value={item.id}>{item.name} · {t("Stylist")}</option>)}
           </select>
         </label>
-        <nav aria-label="Studio workspace views">
+        <nav aria-label={t("Studio workspace views")}>
           {views.filter((item) => isAdmin || item !== "Settings").map((item) => (
             <button type="button" key={item} aria-pressed={item === view} onClick={() => {
               setView(item); setEditing(undefined); setNotice("");
-            }}>{item}</button>
+            }}>{t(item)}</button>
           ))}
         </nav>
       </div>
-      <p className="fine-print studio-notice" role="status">{notice}</p>
+      <p className="fine-print studio-notice" role="status">{t(notice)}</p>
       <div className="studio-heading">
-        <h2>{view}</h2>
-        {view === "Portfolio" && !editing && <button className="button button-dark" type="button" onClick={startLook}>Add a look</button>}
+        <h2>{t(view)}</h2>
+        {view === "Portfolio" && !editing && <button className="button button-dark" type="button" onClick={startLook}>{t("Add a look")}</button>}
       </div>
 
       {view === "Appointments" && (
         <>
-          <p className="fine-print studio-count">{visibleAppointments.filter((item) => item.status === "Confirmed").length} confirmed · {visibleAppointments.filter((item) => item.status === "Pending").length} pending</p>
-          <div className="studio-table" role="region" aria-label="Sample appointments" tabIndex={0}>
+          <p className="fine-print studio-count">
+            {t("{confirmed} confirmed · {pending} pending", {
+              confirmed: visibleAppointments.filter((item) => item.status === "Confirmed").length,
+              pending: visibleAppointments.filter((item) => item.status === "Pending").length,
+            })}
+          </p>
+          <div className="studio-table" role="region" aria-label={t("Sample appointments")} tabIndex={0}>
             <table>
-              <thead><tr><th scope="col">Time</th><th scope="col">Guest</th><th scope="col">Service</th><th scope="col">Stylist</th><th scope="col">Status</th></tr></thead>
+              <thead><tr><th scope="col">{t("Time")}</th><th scope="col">{t("Guest")}</th><th scope="col">{t("Service")}</th><th scope="col">{t("Stylist")}</th><th scope="col">{t("Status")}</th></tr></thead>
               <tbody>{visibleAppointments.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.time}</td><td>{item.client}</td><td>{item.service}</td><td>{profiles.find((stylist) => stylist.id === item.stylist)?.name}</td>
-                  <td><select aria-label={`Status for ${item.client}`} value={item.status} onChange={(event) => {
+                  <td>{t(item.day)} · {item.time}</td><td>{t(item.client)}</td><td>{t(item.service)}</td><td>{profiles.find((stylist) => stylist.id === item.stylist)?.name}</td>
+                  <td><select aria-label={t("Status for {guest}", { guest: t(item.client) })} value={item.status} onChange={(event) => {
                     setAppointments(appointments.map((appointment) => appointment.id === item.id ? { ...appointment, status: event.target.value } : appointment));
                     setNotice("Status updated for this preview.");
-                  }}><option>Pending</option><option>Confirmed</option><option>Cancelled</option></select></td>
+                  }}><option value="Pending">{t("Pending")}</option><option value="Confirmed">{t("Confirmed")}</option><option value="Cancelled">{t("Cancelled")}</option></select></td>
                 </tr>
               ))}</tbody>
             </table>
@@ -111,60 +118,60 @@ export function StudioPreview() {
 
       {view === "Portfolio" && (editing ? (
         <form className="booking-fields studio-form" onSubmit={saveLook}>
-          <h3>{editing.name || "New look"}</h3>
-          <label>Title<input required value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} /></label>
-          <label>Description<textarea rows={3} value={editing.description} onChange={(event) => setEditing({ ...editing, description: event.target.value })} /></label>
+          <h3>{editing.name ? t(editing.name) : t("New look")}</h3>
+          <label>{t("Title")}<input required value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} /></label>
+          <label>{t("Description")}<textarea rows={3} value={editing.description} onChange={(event) => setEditing({ ...editing, description: event.target.value })} /></label>
           <div className="studio-form-row">
-            {isAdmin && <label>Stylist<select value={editing.stylist} onChange={(event) => setEditing({ ...editing, stylist: event.target.value })}>
+            {isAdmin && <label>{t("Stylist")}<select value={editing.stylist} onChange={(event) => setEditing({ ...editing, stylist: event.target.value })}>
               {profiles.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select></label>}
-            <label>Service<select value={editing.service} onChange={(event) => setEditing({ ...editing, service: event.target.value })}>
-              {services.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            <label>{t("Service")}<select value={editing.service} onChange={(event) => setEditing({ ...editing, service: event.target.value })}>
+              {services.map((item) => <option key={item.id} value={item.id}>{t(item.name)}</option>)}
             </select></label>
-            <label>Length<select value={editing.length} onChange={(event) => setEditing({ ...editing, length: event.target.value })}><option>Short Hair</option><option>Medium Hair</option><option>Long Hair</option></select></label>
-            <label>Categories<input defaultValue={editing.tags.join(", ")} placeholder="Bob, Perm" onChange={(event) => setEditing({ ...editing, tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></label>
+            <label>{t("Length")}<select value={editing.length} onChange={(event) => setEditing({ ...editing, length: event.target.value })}><option value="Short Hair">{t("Short Hair")}</option><option value="Medium Hair">{t("Medium Hair")}</option><option value="Long Hair">{t("Long Hair")}</option></select></label>
+            <label>{t("Categories")}<input defaultValue={editing.tags.join(", ")} placeholder={t("Bob, Perm")} onChange={(event) => setEditing({ ...editing, tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></label>
           </div>
           <fieldset className="studio-checks">
-            <legend>Face shapes</legend>
-            {shapes.map((item) => <label key={item.id}><input type="checkbox" checked={editing.shapes.includes(item.id)} onChange={(event) => setEditing({ ...editing, shapes: event.target.checked ? [...editing.shapes, item.id] : editing.shapes.filter((shape) => shape !== item.id) })} />{item.name}</label>)}
+            <legend>{t("Face shapes")}</legend>
+            {shapes.map((item) => <label key={item.id}><input type="checkbox" checked={editing.shapes.includes(item.id)} onChange={(event) => setEditing({ ...editing, shapes: event.target.checked ? [...editing.shapes, item.id] : editing.shapes.filter((shape) => shape !== item.id) })} />{t(item.name)}</label>)}
           </fieldset>
           <fieldset className="studio-settings studio-media">
-            <legend>Photography</legend>
-            <label>Cover photo<input type="file" accept="image/*" onChange={(event) => previewImage("image", event.target.files?.[0])} />
+            <legend>{t("Photography")}</legend>
+            <label>{t("Cover photo")}<input type="file" accept="image/*" onChange={(event) => previewImage("image", event.target.files?.[0])} />
               {editing.image && <Photo src={editing.image} alt="Cover preview" sizes="160px" />}
             </label>
-            <label>Before photo<input type="file" accept="image/*" onChange={(event) => previewImage("beforeImage", event.target.files?.[0])} />
+            <label>{t("Before photo")}<input type="file" accept="image/*" onChange={(event) => previewImage("beforeImage", event.target.files?.[0])} />
               {editing.beforeImage && <Photo src={editing.beforeImage} alt="Before preview" sizes="160px" />}
             </label>
-            <label>After photo<input type="file" accept="image/*" onChange={(event) => previewImage("afterImage", event.target.files?.[0])} />
+            <label>{t("After photo")}<input type="file" accept="image/*" onChange={(event) => previewImage("afterImage", event.target.files?.[0])} />
               {editing.afterImage && <Photo src={editing.afterImage} alt="After preview" sizes="160px" />}
             </label>
           </fieldset>
-          <label className="studio-publish"><input type="checkbox" checked={editing.published} onChange={(event) => setEditing({ ...editing, published: event.target.checked })} /> Published</label>
+          <label className="studio-publish"><input type="checkbox" checked={editing.published} onChange={(event) => setEditing({ ...editing, published: event.target.checked })} /> {t("Published")}</label>
           <div className="form-actions">
-            <button type="submit" className="button button-dark">Save look</button>
-            <button type="button" className="text-link" onClick={() => setEditing(undefined)}>Cancel</button>
+            <button type="submit" className="button button-dark">{t("Save look")}</button>
+            <button type="button" className="text-link" onClick={() => setEditing(undefined)}>{t("Cancel")}</button>
             {looks.some((look) => look.id === editing.id) && <button type="button" className="text-link" onClick={() => {
               setLooks(looks.filter((look) => look.id !== editing.id));
               setEditing(undefined);
               setNotice("Look removed from this preview.");
-            }}>Remove look</button>}
+            }}>{t("Remove look")}</button>}
           </div>
         </form>
       ) : (
         <div className="studio-looks">
           {visibleLooks.map((look) => <div className="studio-look" key={look.id}>
             {look.image && <Image src={look.image} alt="" width={64} height={64} className="studio-thumb" />}
-            <div><h3>{look.name}</h3><p className="fine-print">{look.published ? "Published" : "Draft"}</p></div>
-            <button className="text-link" type="button" onClick={() => { setEditing(look); setNotice(""); }}>Edit <span className="sr-only">{look.name}</span></button>
+            <div><h3>{t(look.name)}</h3><p className="fine-print">{t(look.published ? "Published" : "Draft")}</p></div>
+            <button className="text-link" type="button" onClick={() => { setEditing(look); setNotice(""); }}>{t("Edit")} <span className="sr-only">{t(look.name)}</span></button>
           </div>)}
-          {!visibleLooks.length && <p className="fine-print">Add a look to start this portfolio.</p>}
+          {!visibleLooks.length && <p className="fine-print">{t("Add a look to start this portfolio.")}</p>}
         </div>
       ))}
 
       {(view === "Profiles" || view === "Hours") && (
         <>
-          {isAdmin && <label className="studio-selector">Stylist<select value={selectedProfile} onChange={(event) => { setSelectedProfile(event.target.value); setNotice(""); }}>
+          {isAdmin && <label className="studio-selector">{t("Stylist")}<select value={selectedProfile} onChange={(event) => { setSelectedProfile(event.target.value); setNotice(""); }}>
             {profiles.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select></label>}
           {view === "Profiles" ? (
@@ -174,11 +181,11 @@ export function StudioPreview() {
               setProfiles(profiles.map((item) => item.id === profile.id ? { ...item, name: String(values.get("name")).trim(), role: String(values.get("specialty")), bio: String(values.get("bio")), languages: String(values.get("languages")) } : item));
               setNotice("Profile saved for this preview.");
             }}>
-              <label>Name<input name="name" defaultValue={profile.name} required /></label>
-              <label>Specialties<input name="specialty" defaultValue={profile.role} /></label>
-              <label>Biography<textarea name="bio" rows={4} defaultValue={profile.bio} /></label>
-              <label>Languages<input name="languages" defaultValue={profile.languages} /></label>
-              <div className="form-actions"><button className="button button-dark" type="submit">Save profile</button></div>
+              <label>{t("Name")}<input name="name" defaultValue={profile.name} required /></label>
+              <label>{t("Specialties")}<input name="specialty" defaultValue={profile.role} /></label>
+              <label>{t("Biography")}<textarea name="bio" rows={4} defaultValue={profile.bio} /></label>
+              <label>{t("Languages")}<input name="languages" defaultValue={profile.languages} /></label>
+              <div className="form-actions"><button className="button button-dark" type="submit">{t("Save profile")}</button></div>
             </form>
           ) : (
             <form key={profile.id} className="booking-fields studio-form" onSubmit={(event) => {
@@ -187,8 +194,8 @@ export function StudioPreview() {
               setHours({ ...hours, [profile.id]: Object.fromEntries(weekdays.map((day) => [day, String(values.get(day))])) });
               setNotice("Hours saved for this preview.");
             }}>
-              {weekdays.map((day, index) => <label className="studio-hours" key={day}>{day}<input name={day} defaultValue={hours[profile.id]?.[day] ?? (index === 0 ? "Closed" : "10:00–19:00")} /></label>)}
-              <div className="form-actions"><button className="button button-dark" type="submit">Save hours</button></div>
+              {weekdays.map((day, index) => <label className="studio-hours" key={day}>{t(day)}<input name={day} defaultValue={hours[profile.id]?.[day] ?? (index === 0 ? t("Closed") : "10:00–19:00")} /></label>)}
+              <div className="form-actions"><button className="button button-dark" type="submit">{t("Save hours")}</button></div>
             </form>
           )}
         </>
@@ -200,18 +207,18 @@ export function StudioPreview() {
           setSettings(Object.fromEntries(Array.from(new FormData(event.currentTarget), ([key, value]) => [key, String(value)])));
           setNotice("Settings saved for this preview.");
         }}>
-          <label>Homepage headline<input name="headline" defaultValue={settings.headline ?? "Hair, in harmony with you."} /></label>
-          <label>Salon hours<input name="salonHours" defaultValue={settings.salonHours ?? "Opening hours to be confirmed"} /></label>
+          <label>{t("Homepage headline")}<input name="headline" defaultValue={settings.headline ?? "Hair, in harmony with you."} /></label>
+          <label>{t("Salon hours")}<input name="salonHours" defaultValue={settings.salonHours ?? "Opening hours to be confirmed"} /></label>
           <fieldset className="studio-settings">
-            <legend>Starting service prices (HKD)</legend>
-            {services.map((item) => <label key={item.id}>{item.name}<input type="number" name={item.id} min="0" defaultValue={settings[item.id] ?? item.price} aria-describedby="studio-price-example" /></label>)}
-            <p className="fine-print" id="studio-price-example">Current haircut example · {priceLabel(Number(settings.cut ?? 580))}</p>
+            <legend>{t("Starting service prices (HKD)")}</legend>
+            {services.map((item) => <label key={item.id}>{t(item.name)}<input type="number" name={item.id} min="0" defaultValue={settings[item.id] ?? item.price} aria-describedby="studio-price-example" /></label>)}
+            <p className="fine-print" id="studio-price-example">{t("Current haircut example")} · {priceLabel(Number(settings.cut ?? 580))}</p>
           </fieldset>
           <fieldset className="studio-settings">
-            <legend>Face shape recommendations</legend>
-            {shapes.map((item) => <label key={item.id}>{item.name}<textarea rows={2} name={item.id} defaultValue={settings[item.id] ?? item.styles} /></label>)}
+            <legend>{t("Face shape recommendations")}</legend>
+            {shapes.map((item) => <label key={item.id}>{t(item.name)}<textarea rows={2} name={item.id} defaultValue={settings[item.id] ?? item.styles} /></label>)}
           </fieldset>
-          <div className="form-actions"><button className="button button-dark" type="submit">Save settings</button></div>
+          <div className="form-actions"><button className="button button-dark" type="submit">{t("Save settings")}</button></div>
         </form>
       )}
     </div>

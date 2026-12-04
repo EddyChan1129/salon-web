@@ -1,3 +1,4 @@
+import { Copy } from "../../components/language";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Photo, WorkGrid } from "../../components/editorial";
@@ -9,7 +10,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/stylists/[slug]">) {
   const { slug } = await params;
-  return { title: stylists.find((stylist) => stylist.id === slug)?.name ?? "Our Stylists" };
+  return { title: stylists.find((stylist) => stylist.id === slug)?.name ?? "髮型師" };
 }
 
 export default async function StylistProfile({ params }: PageProps<"/stylists/[slug]">) {
@@ -20,26 +21,26 @@ export default async function StylistProfile({ params }: PageProps<"/stylists/[s
   return (
     <main id="main" tabIndex={-1}>
       <div className="frame detail-top">
-        <Link className="text-link" href="/stylists">All stylists</Link>
+        <Link className="text-link" href="/stylists"><Copy text="All stylists" /></Link>
         <div className="detail-grid">
-          <Photo src={stylist.image} alt={`Portrait of ${stylist.name}, a sample stylist`} className="detail-photo stylist-detail-photo" />
+          <Photo src={stylist.image} alt={stylist.name} className="detail-photo stylist-detail-photo" />
           <div>
-            <p className="eyebrow">Sample stylist</p>
+            <p className="eyebrow"><Copy text="Sample stylist" /></p>
             <h1>{stylist.name}</h1>
-            <p className="detail-lead">{stylist.bio}</p>
-            <blockquote>“{stylist.philosophy}”</blockquote>
+            <p className="detail-lead"><Copy text={stylist.bio} /></p>
+            <blockquote>“<Copy text={stylist.philosophy} />”</blockquote>
             <dl className="detail-list">
-              <div><dt>Specialties</dt><dd>{stylist.role}</dd></div>
-              <div><dt>Languages</dt><dd>{stylist.languages}</dd></div>
-              <div><dt>Services</dt><dd className="link-group">{services.filter((item) => stylist.services.includes(item.id)).map((item) => <Link key={item.id} href={bookingLink({ service: item.id, stylist: stylist.id })}>{item.name}</Link>)}</dd></div>
+              <div><dt><Copy text="Specialties" /></dt><dd><Copy text={stylist.role} /></dd></div>
+              <div><dt><Copy text="Languages" /></dt><dd><Copy text={stylist.languages} /></dd></div>
+              <div><dt><Copy text="Services" /></dt><dd className="link-group">{services.filter((item) => stylist.services.includes(item.id)).map((item) => <Link key={item.id} href={bookingLink({ service: item.id, stylist: stylist.id })}><Copy text={item.name} /></Link>)}</dd></div>
             </dl>
-            <Link href={bookingLink({ stylist: stylist.id })} className="button button-dark">Preview booking with this stylist</Link>
+            <Link href={bookingLink({ stylist: stylist.id })} className="button button-dark"><Copy text="Preview booking with this stylist" /></Link>
           </div>
         </div>
       </div>
       <section className="section-pad lookbook">
         <div className="frame">
-          <div className="section-heading"><p className="eyebrow">The lookbook</p><h2>By <em>{stylist.name}.</em></h2></div>
+          <div className="section-heading"><p className="eyebrow"><Copy text="The lookbook" /></p><h2><Copy text="By {name}." values={{ name: stylist.name }} /></h2></div>
           <WorkGrid items={works.filter((work) => work.stylist === stylist.id)} />
         </div>
       </section>

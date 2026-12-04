@@ -8,19 +8,12 @@ export const lengths = [
 
 export const sampleTimeSlots = ["10:00", "11:30", "13:00", "14:30", "16:00", "17:30"];
 
-const dateFormatter = new Intl.DateTimeFormat("en-HK", {
-  timeZone: "Asia/Hong_Kong",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-});
-
 export function sampleDates() {
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(today + "T04:00:00Z");
     date.setUTCDate(date.getUTCDate() + index + 1);
-    return { id: date.toISOString(), label: dateFormatter.format(date), weekday: date.getUTCDay() };
+    return { id: date.toISOString(), weekday: date.getUTCDay() };
   });
 }
 

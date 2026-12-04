@@ -1,6 +1,8 @@
+import { Copy } from "../../components/language";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Photo, WorkGrid } from "../../components/editorial";
+import { cantonese } from "../../messages";
 import { bookingLink, services, shapes, stylists, works } from "../../salon";
 
 export function generateStaticParams() {
@@ -9,7 +11,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/portfolio/[slug]">) {
   const { slug } = await params;
-  return { title: works.find((item) => item.id === slug)?.name ?? "The Lookbook" };
+  const work = works.find((item) => item.id === slug);
+  return { title: work ? cantonese[work.name] ?? work.name : "髮型作品" };
 }
 
 export default async function WorkDetail({ params }: PageProps<"/portfolio/[slug]">) {
@@ -23,27 +26,27 @@ export default async function WorkDetail({ params }: PageProps<"/portfolio/[slug
   return (
     <main id="main" tabIndex={-1}>
       <div className="frame detail-top">
-        <Link className="text-link" href="/portfolio">All looks</Link>
+        <Link className="text-link" href="/portfolio"><Copy text="All looks" /></Link>
         <div className="detail-grid">
           <Photo src={work.image} alt={work.description} className="detail-photo" />
           <div>
-            <p className="eyebrow">{work.tags.join(" / ")}</p>
-            <h1>{work.name}</h1>
-            <p className="detail-lead">{work.description}</p>
+            <p className="eyebrow">{work.tags.map((tag, index) => <span key={tag}>{index > 0 && " / "}<Copy text={tag} /></span>)}</p>
+            <h1><Copy text={work.name} /></h1>
+            <p className="detail-lead"><Copy text={work.description} /></p>
             <dl className="detail-list">
-              <div><dt>Length</dt><dd>{work.length}</dd></div>
-              <div><dt>Face shapes</dt><dd className="link-group">{shapes.filter((item) => work.shapes.includes(item.id)).map((item) => <Link key={item.id} href={`/discover/${item.id}`}>{item.name}</Link>)}</dd></div>
-              <div><dt>Stylist</dt><dd>{stylist && <Link href={`/stylists/${stylist.id}`}>{stylist.name}</Link>}</dd></div>
-              <div><dt>Service</dt><dd>{service?.name}</dd></div>
-              <div><dt>Styling at home</dt><dd>{work.maintenance}</dd></div>
+              <div><dt><Copy text="Length" /></dt><dd><Copy text={work.length} /></dd></div>
+              <div><dt><Copy text="Face shapes" /></dt><dd className="link-group">{shapes.filter((item) => work.shapes.includes(item.id)).map((item) => <Link key={item.id} href={`/discover/${item.id}`}><Copy text={item.name} /></Link>)}</dd></div>
+              <div><dt><Copy text="Stylist" /></dt><dd>{stylist && <Link href={`/stylists/${stylist.id}`}>{stylist.name}</Link>}</dd></div>
+              <div><dt><Copy text="Service" /></dt><dd>{service && <Copy text={service.name} />}</dd></div>
+              <div><dt><Copy text="Styling at home" /></dt><dd><Copy text={work.maintenance} /></dd></div>
             </dl>
-            <Link href={bookingLink({ look: work.id, service: work.service, stylist: work.stylist })} className="button button-dark">Preview booking for this look</Link>
+            <Link href={bookingLink({ look: work.id, service: work.service, stylist: work.stylist })} className="button button-dark"><Copy text="Preview booking for this look" /></Link>
           </div>
         </div>
       </div>
       <section className="section-pad lookbook">
         <div className="frame">
-          <div className="section-heading"><p className="eyebrow">The lookbook</p><h2>Similar <em>looks.</em></h2></div>
+          <div className="section-heading"><p className="eyebrow"><Copy text="The lookbook" /></p><h2><Copy text="Similar" /> <em><Copy text="looks." /></em></h2></div>
           <WorkGrid items={similar.slice(0, 3)} />
         </div>
       </section>

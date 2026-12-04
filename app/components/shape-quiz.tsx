@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "./language";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { shapes } from "../salon";
@@ -33,6 +34,7 @@ const questions = [
 ] satisfies { title: string; answers: [string, string[]][] }[];
 
 export function ShapeQuiz() {
+  const { t } = useLanguage();
   const [answers, setAnswers] = useState<number[]>([]);
   const [choice, setChoice] = useState<number | null>(null);
   const prompt = useRef<HTMLLegendElement>(null);
@@ -55,9 +57,9 @@ export function ShapeQuiz() {
     <section className="quiz-section" id="quiz" aria-labelledby="quiz-title">
       <div className="quiz-layout">
         <div className="section-heading">
-          <h2 id="quiz-title">Find your face shape</h2>
-          <p className="quiz-note">Three questions · No photo needed</p>
-          <p>Pull your hair back and look in a mirror. Choose the closest answer for each feature.</p>
+          <h2 id="quiz-title">{t("Find your face shape")}</h2>
+          <p className="quiz-note">{t("Three questions · No photo needed")}</p>
+          <p>{t("Pull your hair back and look in a mirror. Choose the closest answer for each feature.")}</p>
         </div>
         <div className="quiz-panel">
           {question ? (
@@ -67,13 +69,13 @@ export function ShapeQuiz() {
               setAnswers([...answers, choice]);
               setChoice(null);
             }}>
-              <p id="quiz-progress" className="fine-print">Question {answers.length + 1} of {questions.length}</p>
+              <p id="quiz-progress" className="fine-print">{t("Question {step} of {total}", { step: answers.length + 1, total: questions.length })}</p>
               <fieldset>
-                <legend tabIndex={-1} ref={prompt} aria-describedby="quiz-progress">{question.title}</legend>
+                <legend tabIndex={-1} ref={prompt} aria-describedby="quiz-progress">{t(question.title)}</legend>
                 {question.answers.map(([label], index) => (
                   <label className="choice" key={label}>
                     <input name="shape-answer" type="radio" checked={choice === index} onChange={() => setChoice(index)} />
-                    <span>{label}</span>
+                    <span>{t(label)}</span>
                   </label>
                 ))}
               </fieldset>
@@ -81,18 +83,18 @@ export function ShapeQuiz() {
                 {answers.length > 0 && <button type="button" className="text-link" onClick={() => {
                   setChoice(answers[answers.length - 1]);
                   setAnswers(answers.slice(0, -1));
-                }}>Back</button>}
-                <button type="submit" className="button button-dark" disabled={choice === null}>{answers.length === questions.length - 1 ? "See my result" : "Continue"}</button>
+                }}>{t("Back")}</button>}
+                <button type="submit" className="button button-dark" disabled={choice === null}>{t(answers.length === questions.length - 1 ? "See my result" : "Continue")}</button>
               </div>
             </form>
           ) : (
             <div>
-              <p className="fine-print" tabIndex={-1} ref={result}>Your closest {matches.length === 1 ? "match" : "matches"}</p>
+              <p className="fine-print" tabIndex={-1} ref={result}>{t(matches.length === 1 ? "Your closest match" : "Your closest matches")}</p>
               <div className="quiz-matches">
-                {matches.map((shape) => <Link href={`/discover/${shape.id}`} key={shape.id}><FaceDrawing shape={shape.id} /><span>{shape.name} guide</span></Link>)}
+                {matches.map((shape) => <Link href={`/discover/${shape.id}`} key={shape.id}><FaceDrawing shape={shape.id} /><span>{t("{shape} guide", { shape: t(shape.name) })}</span></Link>)}
               </div>
-              <p>Face shapes often overlap. Use these guides to explore the features you’d like to highlight.</p>
-              <button type="button" className="text-link" onClick={() => setAnswers([])}>Start again</button>
+              <p>{t("Face shapes often overlap. Use these guides to explore the features you’d like to highlight.")}</p>
+              <button type="button" className="text-link" onClick={() => setAnswers([])}>{t("Start again")}</button>
             </div>
           )}
         </div>

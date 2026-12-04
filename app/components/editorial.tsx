@@ -1,10 +1,14 @@
+"use client";
+
+import { useLanguage } from "./language";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { bookingLink, navigation, priceLabel, salon, shapes, stylists, type Service, type Work } from "../salon";
 
 export function Wordmark() {
-  return <Link className="wordmark" href="/" aria-label={`${salon.name} home`}>nagi<span>.</span></Link>;
+  const { t } = useLanguage();
+  return <Link className="wordmark" href="/" aria-label={t("{salon} home", { salon: salon.name })}>nagi<span>.</span></Link>;
 }
 
 export function Photo({ src, alt, sizes = "(max-width: 720px) 100vw, 50vw", preload = false, className = "" }: {
@@ -14,9 +18,10 @@ export function Photo({ src, alt, sizes = "(max-width: 720px) 100vw, 50vw", prel
   preload?: boolean;
   className?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <div className={`photo ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} preload={preload} />
+      <Image src={src} alt={t(alt)} fill sizes={sizes} preload={preload} />
     </div>
   );
 }
@@ -26,11 +31,12 @@ export function PageHeading({ label, children, description }: {
   children: ReactNode;
   description?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <header className="page-heading frame">
-      {label && <p className="eyebrow">{label}</p>}
-      <h1>{children}</h1>
-      {description && <p className="page-description">{description}</p>}
+      {label && <p className="eyebrow">{t(label)}</p>}
+      <h1 id="page-title">{children}</h1>
+      {description && <p className="page-description">{t(description)}</p>}
     </header>
   );
 }
@@ -54,12 +60,13 @@ export function FaceDrawing({ shape }: { shape: string }) {
 }
 
 export function ShapeGrid() {
+  const { t } = useLanguage();
   return (
     <div className="shape-grid">
       {shapes.map((shape) => (
         <Link key={shape.id} href={`/discover/${shape.id}`} className="shape-tile">
           <FaceDrawing shape={shape.id} />
-          <span>{shape.name}</span>
+          <span>{t(shape.name)}</span>
         </Link>
       ))}
     </div>
@@ -67,11 +74,12 @@ export function ShapeGrid() {
 }
 
 export function ShapeDirectory() {
+  const { t } = useLanguage();
   return (
     <section className="shape-directory" aria-labelledby="shape-directory-title">
       <div className="shape-directory-heading">
-        <h2 id="shape-directory-title">Face shape guides</h2>
-        <p>Already know your shape? Choose a guide.</p>
+        <h2 id="shape-directory-title">{t("Face shape guides")}</h2>
+        <p>{t("Already know your shape? Choose a guide.")}</p>
       </div>
       <ShapeGrid />
     </section>
@@ -79,14 +87,15 @@ export function ShapeDirectory() {
 }
 
 export function WorkGrid({ items }: { items: Work[] }) {
+  const { t } = useLanguage();
   return (
     <div className="work-grid">
       {items.map((work) => (
         <Link className="work-tile" key={work.id} href={`/portfolio/${work.id}`}>
           <Photo src={work.image} alt="" sizes="(max-width: 600px) 90vw, (max-width: 920px) 45vw, 33vw" />
           <div className="tile-caption">
-            <h3>{work.name}</h3>
-            <span>{work.tags[0]}</span>
+            <h3>{t(work.name)}</h3>
+            <span>{t(work.tags[0])}</span>
           </div>
         </Link>
       ))}
@@ -95,12 +104,13 @@ export function WorkGrid({ items }: { items: Work[] }) {
 }
 
 export function StylistGrid({ items = stylists }: { items?: typeof stylists }) {
+  const { t } = useLanguage();
   return (
     <div className="stylist-grid">
       {items.map((stylist) => (
         <Link className="stylist-tile" key={stylist.id} href={`/stylists/${stylist.id}`}>
-          <Photo src={stylist.image} alt={`Portrait of ${stylist.name}, a sample stylist`} sizes="(max-width: 640px) 48vw, 35vw" />
-          <div className="tile-caption"><h3>{stylist.name}</h3><span>{stylist.role}</span></div>
+          <Photo src={stylist.image} alt="" sizes="(max-width: 640px) 48vw, 35vw" />
+          <div className="tile-caption"><h3>{stylist.name}</h3><span>{t(stylist.role)}</span></div>
         </Link>
       ))}
     </div>
@@ -108,16 +118,17 @@ export function StylistGrid({ items = stylists }: { items?: typeof stylists }) {
 }
 
 export function ServiceRows({ items }: { items: Service[] }) {
+  const { t } = useLanguage();
   return (
     <div className="service-list">
       {items.map((service) => (
         <Link className="service-row" key={service.id} href={bookingLink({ service: service.id })}>
-          <div><h3>{service.name}</h3><p>{service.description}</p></div>
+          <div><h3>{t(service.name)}</h3><p>{t(service.description)}</p></div>
           <div className="service-terms">
-            <span className="service-price">From {priceLabel(service.price)}</span>
-            <span className="service-duration">{service.duration} min{service.consultation && " · Consultation required"}</span>
+            <span className="service-price">{t("From {price}", { price: priceLabel(service.price) })}</span>
+            <span className="service-duration">{t("{minutes} min", { minutes: service.duration })}{service.consultation && ` · ${t("Consultation required")}`}</span>
           </div>
-          <span className="service-action">Preview service</span>
+          <span className="service-action">{t("Preview service")}</span>
         </Link>
       ))}
     </div>
@@ -125,28 +136,30 @@ export function ServiceRows({ items }: { items: Service[] }) {
 }
 
 export function ClosingCTA() {
+  const { t } = useLanguage();
   return (
     <section className="closing">
       <div className="frame">
-        <h2>Bring a look to<br /><em>your appointment.</em></h2>
-        <Link className="button button-light" href="/booking">Preview booking</Link>
+        <h2>{t("Bring a look to")}<br /><em>{t("your appointment.")}</em></h2>
+        <Link className="button button-light" href="/booking">{t("Preview booking")}</Link>
       </div>
     </section>
   );
 }
 
 export function Footer() {
+  const { t } = useLanguage();
   return (
     <footer className="footer">
       <div className="frame">
         <div className="footer-main">
-          <div><Wordmark /><p>Japanese-inspired hair atelier</p></div>
-          <nav aria-label="Footer">
-            {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-            <Link href="/booking">Preview booking</Link>
+          <div><Wordmark /><p>{t("Japanese-inspired hair atelier")}</p></div>
+          <nav aria-label={t("Footer")}>
+            {navigation.map((item) => <Link key={item.href} href={item.href}>{t(item.label)}</Link>)}
+            <Link href="/booking">{t("Preview booking")}</Link>
           </nav>
         </div>
-        <div className="footer-bottom"><span>© Nagi Hair Atelier</span><span>Design preview</span></div>
+        <div className="footer-bottom"><span>© Nagi Hair Atelier</span><span>{t("Design preview")}</span></div>
       </div>
     </footer>
   );
