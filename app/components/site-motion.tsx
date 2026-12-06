@@ -4,6 +4,7 @@ import { useLanguage } from "./language";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
+import { salon } from "../salon";
 
 function afterPagePaint(setup: () => void) {
   // Give Next's streamed components time to hydrate before GSAP sets inline styles.
@@ -129,8 +130,8 @@ export function SiteMotion() {
   }, [pathname]);
 
   return (
-    <dialog className="opening" ref={opening} aria-label={t("Nagi opening animation")}>
-      <div className="opening-type" aria-hidden="true">{t("Welcome to Nagi")}</div>
+    <dialog className="opening" ref={opening} aria-label={t("{salon} opening animation", { salon: salon.name })}>
+      <div className="opening-type" aria-hidden="true">{t("Welcome to {salon}", { salon: salon.name })}</div>
       <p className="opening-statement">{t("Beauty begins")} <em>{language === "en" ? "with you." : "由你開始。"}</em></p>
       <button className="text-link opening-skip" type="button">{t("Skip intro")}</button>
     </dialog>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, type MouseEvent } from "react";
 import { navigation } from "../salon";
-import { Wordmark } from "./editorial";
+import { InstagramBookingLink, Wordmark } from "./editorial";
 
 export function Header() {
   const { t } = useLanguage();
@@ -28,7 +28,7 @@ export function Header() {
           ))}
         </nav>
         <div className="header-actions">
-          <Link href="/booking" className="button button-outline header-book">{t("Preview booking")}</Link>
+          <InstagramBookingLink className="button button-outline header-book" />
           <LanguageSwitch />
           <button className="menu-toggle" type="button" aria-label={t("Open menu")} aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
             <span /><span />
@@ -37,13 +37,13 @@ export function Header() {
       </div>
       <dialog ref={menu} className="mobile-menu" aria-label={t("Main navigation")}>
         <div className="menu-top">
-          <span className="wordmark" aria-hidden="true">nagi<span>.</span></span>
+          <Wordmark onClick={closeAfterSelection} />
           <button type="button" autoFocus onClick={() => menu.current?.close()}>{t("Close")} <span aria-hidden="true">×</span></button>
         </div>
         <nav aria-label={t("Mobile navigation")}>
           <Link href="/" onClick={closeAfterSelection}>{t("Home")}</Link>
           {navigation.map((item) => <Link key={item.href} href={item.href} onClick={closeAfterSelection}>{t(item.label)}</Link>)}
-          <Link className="menu-book" href="/booking" onClick={closeAfterSelection}>{t("Preview booking")}</Link>
+          <InstagramBookingLink className="menu-book" onClick={closeAfterSelection} />
         </nav>
       </dialog>
     </header>

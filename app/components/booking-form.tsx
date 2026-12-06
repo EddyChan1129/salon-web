@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { priceLabel, services, stylists, works } from "../salon";
-import { Photo } from "./editorial";
+import { InstagramBookingLink, Photo } from "./editorial";
 import { emptyDetails, lengths, restoreDraft, sampleDates, sampleTimeSlots, scheduleIsOpen, timeIsOpen, type BookingDraft } from "./booking-draft";
 
 const steps = [
@@ -315,6 +315,7 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
               <>
                 <p>{t("Your sample appointment is set for")} <strong>{appointmentTime}</strong>{language === "en" ? "." : "。"}</p>
                 <p>{t("Preview only. No reservation or email is sent.")}</p>
+                <InstagramBookingLink className="text-link" />
                 <div className="form-actions">
                   <button type="button" className="button button-outline" onClick={() => { updateDraft({ dateId: "", time: "", step: 2 }); }}>{t("Reschedule preview")}</button>
                   <button type="button" className="text-link" onClick={() => updateDraft({ cancelled: true, details: emptyDetails })}>{t("Cancel preview")}</button>

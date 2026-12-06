@@ -3,13 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ClosingCTA, PageHeading, Photo } from "../components/editorial";
 
-export const metadata: Metadata = { title: "關於 Nagi 工作室" };
+export const metadata: Metadata = { title: "關於工作室" };
 
 export default function About() {
   return (
     <main id="main" tabIndex={-1}>
       <PageHeading label="The atelier"><Copy text="Time to" /> <em><Copy text="slow down." /></em></PageHeading>
-      <div className="frame about-image"><Photo src="/images/atelier.webp" alt="Sunlit concept salon with arched mirrors, oak furniture and two styling chairs" sizes="94vw" /></div>
+      <figure className="frame about-image">
+        <Photo src="/images/atelier.webp" alt="Sunlit concept salon with arched mirrors, oak furniture and two styling chairs" sizes="94vw" />
+        <figcaption className="fine-print"><Copy text="Salon concept image" /></figcaption>
+      </figure>
       <section className="frame section-pad about-story">
         <h2 data-reveal="text"><Copy text="Hair that fits" /><br /><em><Copy text="your everyday." /></em></h2>
         <div>

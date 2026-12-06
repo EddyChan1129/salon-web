@@ -1,7 +1,7 @@
 import { Copy } from "../../components/language";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FaceDrawing, StylistGrid, WorkGrid } from "../../components/editorial";
+import { FaceDrawing, InstagramBookingLink, StylistGrid, WorkGrid } from "../../components/editorial";
 import { cantonese } from "../../messages";
 import { shapes, stylists, works } from "../../salon";
 
@@ -38,18 +38,21 @@ export default async function ShapeGuide({ params }: PageProps<"/discover/[shape
               <div><dt><Copy text="Fringe" /></dt><dd><Copy text={guide.fringe} /></dd></div>
               <div><dt><Copy text="What to consider" /></dt><dd><Copy text={guide.tradeoff} /></dd></div>
             </dl>
-            <Link href="/booking" className="button button-dark"><Copy text="Preview booking" /></Link>
+            <div className="form-actions">
+              <InstagramBookingLink className="button button-dark" />
+              <Link href="/booking" className="text-link"><Copy text="Booking demo" /></Link>
+            </div>
           </div>
         </div>
       </div>
       <section className="section-pad lookbook">
         <div className="frame">
-          <div className="section-heading"><p className="eyebrow"><Copy text="Lookbook" /></p><h2><Copy text="Styles to" /> <em><Copy text="explore." /></em></h2></div>
+          <div className="section-heading"><h2><Copy text="Sample looks" /></h2></div>
           <WorkGrid items={relatedWorks} />
         </div>
       </section>
       <section className="section-pad frame people-layout">
-        <div className="section-heading"><p className="eyebrow"><Copy text="Our stylists" /></p><h2><Copy text="Find your" /> <em><Copy text="stylist." /></em></h2></div>
+        <div className="section-heading"><h2><Copy text="Sample stylists" /></h2></div>
         <StylistGrid items={stylists.filter((stylist) => relatedWorks.some((work) => work.stylist === stylist.id))} />
       </section>
     </main>

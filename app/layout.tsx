@@ -11,10 +11,10 @@ import { salon } from "./salon";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Nagi Hair Atelier", template: "%s | Nagi Hair Atelier" },
+  title: { default: salon.name, template: `%s | ${salon.name}` },
   description: cantonese[salon.description],
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  openGraph: { title: "Nagi Hair Atelier", description: cantonese[salon.description] },
+  openGraph: { title: salon.name, description: cantonese[salon.description] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

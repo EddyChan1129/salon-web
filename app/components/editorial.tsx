@@ -3,12 +3,24 @@
 import { useLanguage } from "./language";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { bookingLink, navigation, priceLabel, salon, shapes, stylists, type Service, type Work } from "../salon";
 
-export function Wordmark() {
+export function Wordmark({ onClick }: { onClick?: MouseEventHandler<HTMLAnchorElement> }) {
   const { t } = useLanguage();
-  return <Link className="wordmark" href="/" aria-label={t("{salon} home", { salon: salon.name })}>nagi<span>.</span></Link>;
+  return (
+    <Link className="wordmark" href="/" aria-label={t("{salon} home", { salon: salon.name })} onClick={onClick}>
+      {salon.name.toLowerCase()}<span>.</span>
+    </Link>
+  );
+}
+
+export function InstagramBookingLink({ className, onClick }: {
+  className?: string;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+}) {
+  const { t } = useLanguage();
+  return <a className={className} href={salon.instagramUrl} onClick={onClick}>{t("Book on Instagram")}</a>;
 }
 
 export function Photo({ src, alt, sizes = "(max-width: 720px) 100vw, 50vw", preload = false, className = "" }: {
@@ -29,14 +41,14 @@ export function Photo({ src, alt, sizes = "(max-width: 720px) 100vw, 50vw", prel
 export function PageHeading({ label, children, description }: {
   label?: string;
   children: ReactNode;
-  description?: string;
+  description?: ReactNode;
 }) {
   const { t } = useLanguage();
   return (
     <header className="page-heading frame">
       {label && <p className="eyebrow">{t(label)}</p>}
       <h1 id="page-title">{children}</h1>
-      {description && <p className="page-description">{t(description)}</p>}
+      {description && <p className="page-description">{typeof description === "string" ? t(description) : description}</p>}
     </header>
   );
 }
@@ -117,18 +129,21 @@ export function StylistGrid({ items = stylists }: { items?: typeof stylists }) {
   );
 }
 
-export function ServiceRows({ items }: { items: Service[] }) {
+export function ServiceRows({ items, showDescriptions = true }: { items: Service[]; showDescriptions?: boolean }) {
   const { t } = useLanguage();
   return (
     <div className="service-list">
       {items.map((service) => (
         <Link className="service-row" key={service.id} href={bookingLink({ service: service.id })}>
-          <div><h3>{t(service.name)}</h3><p>{t(service.description)}</p></div>
+          <div>
+            <h3>{t(service.name)}</h3>
+            {showDescriptions && <p>{t(service.description)}</p>}
+          </div>
           <div className="service-terms">
             <span className="service-price">{t("From {price}", { price: priceLabel(service.price) })}</span>
             <span className="service-duration">{t("{minutes} min", { minutes: service.duration })}{service.consultation && ` · ${t("Consultation required")}`}</span>
           </div>
-          <span className="service-action">{t("Preview service")}</span>
+          <span className="service-action">{t("Try demo estimate")}</span>
         </Link>
       ))}
     </div>
@@ -140,8 +155,8 @@ export function ClosingCTA() {
   return (
     <section className="closing">
       <div className="frame">
-        <h2>{t("Bring a look to")}<br /><em>{t("your appointment.")}</em></h2>
-        <Link className="button button-light" href="/booking">{t("Preview booking")}</Link>
+        <h2>{t("Found a look you like?")}</h2>
+        <InstagramBookingLink className="button button-light" />
       </div>
     </section>
   );
@@ -156,10 +171,10 @@ export function Footer() {
           <div><Wordmark /><p>{t("Japanese-inspired hair atelier")}</p></div>
           <nav aria-label={t("Footer")}>
             {navigation.map((item) => <Link key={item.href} href={item.href}>{t(item.label)}</Link>)}
-            <Link href="/booking">{t("Preview booking")}</Link>
+            <Link href="/booking">{t("Booking demo")}</Link>
           </nav>
         </div>
-        <div className="footer-bottom"><span>© Nagi Hair Atelier</span><span>{t("Design preview")}</span></div>
+        <div className="footer-bottom"><span>© {salon.name}</span><span>{t("Design preview")}</span></div>
       </div>
     </footer>
   );

@@ -1,7 +1,7 @@
 import { Copy } from "../../components/language";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Photo, WorkGrid } from "../../components/editorial";
+import { InstagramBookingLink, Photo, WorkGrid } from "../../components/editorial";
 import { cantonese } from "../../messages";
 import { bookingLink, services, shapes, stylists, works } from "../../salon";
 
@@ -28,7 +28,10 @@ export default async function WorkDetail({ params }: PageProps<"/portfolio/[slug
       <div className="frame detail-top">
         <Link className="text-link" href="/portfolio"><Copy text="All looks" /></Link>
         <div className="detail-grid">
-          <Photo src={work.image} alt={work.description} className="detail-photo" />
+          <figure>
+            <Photo src={work.image} alt={work.description} className="detail-photo" />
+            <figcaption className="fine-print"><Copy text="Sample look" /></figcaption>
+          </figure>
           <div>
             <p className="eyebrow">{work.tags.map((tag, index) => <span key={tag}>{index > 0 && " / "}<Copy text={tag} /></span>)}</p>
             <h1><Copy text={work.name} /></h1>
@@ -40,7 +43,10 @@ export default async function WorkDetail({ params }: PageProps<"/portfolio/[slug
               <div><dt><Copy text="Service" /></dt><dd>{service && <Copy text={service.name} />}</dd></div>
               <div><dt><Copy text="Styling at home" /></dt><dd><Copy text={work.maintenance} /></dd></div>
             </dl>
-            <Link href={bookingLink({ look: work.id, service: work.service, stylist: work.stylist })} className="button button-dark"><Copy text="Preview booking for this look" /></Link>
+            <div className="form-actions">
+              <InstagramBookingLink className="button button-dark" />
+              <Link href={bookingLink({ look: work.id, service: work.service, stylist: work.stylist })} className="text-link"><Copy text="Booking demo" /></Link>
+            </div>
           </div>
         </div>
       </div>

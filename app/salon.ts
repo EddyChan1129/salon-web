@@ -1,6 +1,7 @@
 export const salon = {
-  name: "Nagi",
-  description: "A Japanese-inspired hair atelier. Explore haircuts, colour and styling shaped around you.",
+  name: "Shift Lab",
+  description: "Shift Lab hair salon in Tsim Sha Tsui. Upfront quotes and no hard sell.",
+  instagramUrl: "https://www.instagram.com/shiftlab.salon/",
 };
 
 export const navigation = [
