@@ -10,19 +10,30 @@ export default function Home() {
       <section className="hero frame" aria-labelledby="hero-title">
         <div className="hero-copy">
           <h1 id="hero-title"><Copy text="Good hair." /><br /><em><Copy text="Fair prices." /></em></h1>
-          <p className="hero-description">
-            <Copy text="Upfront quotes. No hard sell." />{" "}
-            <Link href="#sample-prices"><Copy text="View sample prices" /></Link>
-          </p>
+          <p className="hero-description"><Copy text="Upfront quotes. No hard sell." /></p>
           <div className="hero-actions">
             <Link className="button button-dark" href="#discover"><Copy text="Find your style" /></Link>
-            <InstagramBookingLink className="text-link" />
+            <div className="hero-secondary-actions">
+              <InstagramBookingLink className="text-link" />
+              <Link className="text-link" href="#sample-prices"><Copy text="View sample prices" /></Link>
+            </div>
           </div>
         </div>
         <figure className="hero-photo">
           <Photo src="/images/hero.webp" alt="Long dark layers moving softly around the face in afternoon light" sizes="(max-width: 720px) 100vw, 61vw" preload />
           <figcaption><Link href="/portfolio/soft-layers"><Copy text="Sample look" /> <span><Copy text="Soft Layers" /></span></Link></figcaption>
         </figure>
+      </section>
+
+      <section className="menu-section" id="sample-prices" aria-labelledby="sample-prices-title">
+        <div className="frame menu-layout">
+          <div className="section-heading">
+            <h2 id="sample-prices-title"><Copy text="Service menu" /></h2>
+            <p><Copy text="Sample starting prices in HKD." /></p>
+            <Link className="text-link" href="/services"><Copy text="All sample prices" /></Link>
+          </div>
+          <ServiceRows items={services.filter((service) => ["cut", "colour", "perm", "hair-treatment"].includes(service.id))} showDescriptions={false} />
+        </div>
       </section>
 
       <div className="discover section-pad" id="discover">
@@ -39,17 +50,6 @@ export default function Home() {
             <Link className="text-link" href="/portfolio"><Copy text="Explore the lookbook" /></Link>
           </div>
           <WorkGrid items={works.slice(0, 3)} />
-        </div>
-      </section>
-
-      <section className="menu-section section-pad" id="sample-prices">
-        <div className="frame menu-layout">
-          <div className="section-heading">
-            <h2><Copy text="Service menu" /></h2>
-            <p><Copy text="Sample starting prices in HKD." /></p>
-            <Link className="text-link" href="/services"><Copy text="All sample prices" /></Link>
-          </div>
-          <ServiceRows items={services.filter((service) => ["cut", "colour", "perm", "hair-treatment"].includes(service.id))} showDescriptions={false} />
         </div>
       </section>
 
