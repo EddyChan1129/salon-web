@@ -1,7 +1,6 @@
 export const salon = {
-  name: "Shift Lab",
-  description: "Shift Lab hair salon in Tsim Sha Tsui. Upfront quotes and no hard sell.",
-  instagramUrl: "https://www.instagram.com/shiftlab.salon/",
+  name: "Demo",
+  description: "A salon website demo. Explore hairstyles, compare prices and try a booking.",
 };
 
 export const navigation = [

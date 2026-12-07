@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, type MouseEvent } from "react";
 import { navigation } from "../salon";
-import { InstagramBookingLink, Wordmark } from "./editorial";
+import { Wordmark } from "./editorial";
 
 export function Header() {
   const { t } = useLanguage();
@@ -28,7 +28,7 @@ export function Header() {
           ))}
         </nav>
         <div className="header-actions">
-          <InstagramBookingLink className="button button-outline header-book" />
+          <Link href="/booking" className="button button-outline header-book">{t("Booking demo")}</Link>
           <LanguageSwitch />
           <button className="menu-toggle" type="button" aria-label={t("Open menu")} aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
             <span /><span />
@@ -43,7 +43,7 @@ export function Header() {
         <nav aria-label={t("Mobile navigation")}>
           <Link href="/" onClick={closeAfterSelection}>{t("Home")}</Link>
           {navigation.map((item) => <Link key={item.href} href={item.href} onClick={closeAfterSelection}>{t(item.label)}</Link>)}
-          <InstagramBookingLink className="menu-book" onClick={closeAfterSelection} />
+          <Link href="/booking" className="menu-book" onClick={closeAfterSelection}>{t("Booking demo")}</Link>
         </nav>
       </dialog>
     </header>

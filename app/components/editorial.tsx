@@ -3,7 +3,7 @@
 import { useLanguage } from "./language";
 import Image from "next/image";
 import Link from "next/link";
-import type { MouseEventHandler, ReactNode } from "react";
+import { useState, type MouseEventHandler, type ReactNode } from "react";
 import { bookingLink, navigation, priceLabel, salon, shapes, stylists, type Service, type Work } from "../salon";
 
 export function Wordmark({ onClick }: { onClick?: MouseEventHandler<HTMLAnchorElement> }) {
@@ -15,25 +15,42 @@ export function Wordmark({ onClick }: { onClick?: MouseEventHandler<HTMLAnchorEl
   );
 }
 
-export function InstagramBookingLink({ className, onClick }: {
-  className?: string;
-  onClick?: MouseEventHandler<HTMLAnchorElement>;
-}) {
+export function CopyLookLink() {
   const { t } = useLanguage();
-  return <a className={className} href={salon.instagramUrl} onClick={onClick}>{t("Book on Instagram")}</a>;
+  const [notice, setNotice] = useState("");
+
+  async function copyLink() {
+    try {
+      const url = new URL(window.location.pathname, window.location.origin);
+      await navigator.clipboard.writeText(url.href);
+      setNotice("Link copied.");
+    } catch {
+      setNotice("Copy failed. Copy the link from your address bar.");
+    }
+  }
+
+  return (
+    <div>
+      <button type="button" className="text-link" onClick={copyLink}>{t("Copy look link")}</button>
+      <p className="fine-print" role="status">{t(notice)}</p>
+    </div>
+  );
 }
 
-export function Photo({ src, alt, sizes = "(max-width: 720px) 100vw, 50vw", preload = false, className = "" }: {
+export function Photo({ src, alt, sizes = "(max-width: 720px) 100vw, 50vw", preload = false, className = "", dimensions }: {
   src: string;
   alt: string;
   sizes?: string;
   preload?: boolean;
   className?: string;
+  dimensions?: { width: number; height: number };
 }) {
   const { t } = useLanguage();
   return (
     <div className={`photo ${className}`}>
-      <Image src={src} alt={t(alt)} fill sizes={sizes} preload={preload} />
+      <Image src={src} alt={t(alt)} preload={preload} {...(
+        dimensions ? { ...dimensions, unoptimized: true } : { fill: true, sizes }
+      )} />
     </div>
   );
 }
@@ -129,7 +146,7 @@ export function StylistGrid({ items = stylists }: { items?: typeof stylists }) {
   );
 }
 
-export function ServiceRows({ items, showDescriptions = true }: { items: Service[]; showDescriptions?: boolean }) {
+export function ServiceRows({ items, compact = false }: { items: Service[]; compact?: boolean }) {
   const { t } = useLanguage();
   return (
     <div className="service-list">
@@ -137,7 +154,7 @@ export function ServiceRows({ items, showDescriptions = true }: { items: Service
         <Link className="service-row" key={service.id} href={bookingLink({ service: service.id })}>
           <div>
             <h3>{t(service.name)}</h3>
-            {showDescriptions && <p>{t(service.description)}</p>}
+            {!compact && <p>{t(service.description)}</p>}
           </div>
           <div className="service-terms">
             <span className="service-price">{t("From {price}", { price: priceLabel(service.price) })}</span>
@@ -156,7 +173,7 @@ export function ClosingCTA() {
     <section className="closing">
       <div className="frame">
         <h2>{t("Found a look you like?")}</h2>
-        <InstagramBookingLink className="button button-light" />
+        <Link href="/booking" className="button button-light">{t("Booking demo")}</Link>
       </div>
     </section>
   );
@@ -168,7 +185,7 @@ export function Footer() {
     <footer className="footer">
       <div className="frame">
         <div className="footer-main">
-          <div><Wordmark /><p>{t("Japanese-inspired hair atelier")}</p></div>
+          <Wordmark />
           <nav aria-label={t("Footer")}>
             {navigation.map((item) => <Link key={item.href} href={item.href}>{t(item.label)}</Link>)}
             <Link href="/booking">{t("Booking demo")}</Link>

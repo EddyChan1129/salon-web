@@ -1,8 +1,10 @@
 import { Copy } from "./components/language";
 import Link from "next/link";
-import { ClosingCTA, InstagramBookingLink, Photo, ServiceRows, ShapeDirectory, StylistGrid, WorkGrid } from "./components/editorial";
+import { ClosingCTA, Photo, ServiceRows, ShapeDirectory, StylistGrid, WorkGrid } from "./components/editorial";
 import { ShapeQuiz } from "./components/shape-quiz";
 import { salon, services, works } from "./salon";
+
+const featuredServiceIds = ["cut", "colour", "perm", "hair-treatment"];
 
 export default function Home() {
   return (
@@ -10,29 +12,32 @@ export default function Home() {
       <section className="hero frame" aria-labelledby="hero-title">
         <div className="hero-copy">
           <h1 id="hero-title"><Copy text="Good hair." /><br /><em><Copy text="Fair prices." /></em></h1>
-          <p className="hero-description"><Copy text="Upfront quotes. No hard sell." /></p>
+          <p className="hero-description"><Copy text="Explore hairstyles, compare prices and try a booking." /></p>
           <div className="hero-actions">
             <Link className="button button-dark" href="#discover"><Copy text="Find your style" /></Link>
             <div className="hero-secondary-actions">
-              <InstagramBookingLink className="text-link" />
-              <Link className="text-link" href="#sample-prices"><Copy text="View sample prices" /></Link>
+              <Link className="text-link" href="/booking"><Copy text="Booking demo" /></Link>
+              <Link className="text-link" href="#sample-prices"><Copy text="View prices" /></Link>
             </div>
           </div>
         </div>
         <figure className="hero-photo">
-          <Photo src="/images/hero.webp" alt="Long dark layers moving softly around the face in afternoon light" sizes="(max-width: 720px) 100vw, 61vw" preload />
+          <Photo
+            src="/images/hero.webp"
+            alt="Long dark layers moving softly around the face in afternoon light"
+            dimensions={{ width: 1536, height: 1024 }}
+            preload
+          />
           <figcaption><Link href="/portfolio/soft-layers"><Copy text="Sample look" /> <span><Copy text="Soft Layers" /></span></Link></figcaption>
         </figure>
       </section>
 
-      <section className="menu-section" id="sample-prices" aria-labelledby="sample-prices-title">
-        <div className="frame menu-layout">
+      <section className="menu-section" id="prices" aria-labelledby="prices-title">
+        <div className="frame menu-layout" id="sample-prices">
           <div className="section-heading">
-            <h2 id="sample-prices-title"><Copy text="Service menu" /></h2>
-            <p><Copy text="Sample starting prices in HKD." /></p>
-            <Link className="text-link" href="/services"><Copy text="All sample prices" /></Link>
+            <h2 id="prices-title"><Copy text="Sample price list" /></h2>
           </div>
-          <ServiceRows items={services.filter((service) => ["cut", "colour", "perm", "hair-treatment"].includes(service.id))} showDescriptions={false} />
+          <ServiceRows items={services.filter((service) => featuredServiceIds.includes(service.id))} compact />
         </div>
       </section>
 

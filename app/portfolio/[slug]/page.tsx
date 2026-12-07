@@ -1,7 +1,7 @@
 import { Copy } from "../../components/language";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { InstagramBookingLink, Photo, WorkGrid } from "../../components/editorial";
+import { CopyLookLink, Photo, WorkGrid } from "../../components/editorial";
 import { cantonese } from "../../messages";
 import { bookingLink, services, shapes, stylists, works } from "../../salon";
 
@@ -44,8 +44,8 @@ export default async function WorkDetail({ params }: PageProps<"/portfolio/[slug
               <div><dt><Copy text="Styling at home" /></dt><dd><Copy text={work.maintenance} /></dd></div>
             </dl>
             <div className="form-actions">
-              <InstagramBookingLink className="button button-dark" />
-              <Link href={bookingLink({ look: work.id, service: work.service, stylist: work.stylist })} className="text-link"><Copy text="Booking demo" /></Link>
+              <Link href={bookingLink({ look: work.id, service: work.service, stylist: work.stylist })} className="button button-dark"><Copy text="Booking demo" /></Link>
+              <CopyLookLink />
             </div>
           </div>
         </div>

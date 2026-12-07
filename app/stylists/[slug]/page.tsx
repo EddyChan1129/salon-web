@@ -1,7 +1,7 @@
 import { Copy } from "../../components/language";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { InstagramBookingLink, Photo, WorkGrid } from "../../components/editorial";
+import { Photo, WorkGrid } from "../../components/editorial";
 import { bookingLink, services, stylists, works } from "../../salon";
 
 export function generateStaticParams() {
@@ -35,8 +35,7 @@ export default async function StylistProfile({ params }: PageProps<"/stylists/[s
               <div><dt><Copy text="Services" /></dt><dd className="link-group">{services.filter((item) => stylist.services.includes(item.id)).map((item) => <Link key={item.id} href={bookingLink({ service: item.id, stylist: stylist.id })}><Copy text={item.name} /></Link>)}</dd></div>
             </dl>
             <div className="form-actions">
-              <InstagramBookingLink className="button button-dark" />
-              <Link href={bookingLink({ stylist: stylist.id })} className="text-link"><Copy text="Booking demo" /></Link>
+              <Link href={bookingLink({ stylist: stylist.id })} className="button button-dark"><Copy text="Booking demo" /></Link>
             </div>
           </div>
         </div>

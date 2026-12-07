@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { priceLabel, services, stylists, works } from "../salon";
-import { InstagramBookingLink, Photo } from "./editorial";
+import { Photo } from "./editorial";
 import { emptyDetails, lengths, restoreDraft, sampleDates, sampleTimeSlots, scheduleIsOpen, timeIsOpen, type BookingDraft } from "./booking-draft";
 
 const steps = [
@@ -66,15 +66,23 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
     details: emptyDetails,
     cancelled: false,
   };
-  const [draft, setDraft] = useState(() => restoreDraft(storageKey, initialDraft, dates));
-  const [scheduleNotice, setScheduleNotice] = useState("");
+  const [{ draft, scheduleNotice }, setBooking] = useState(() => {
+    const restored = restoreDraft(storageKey, initialDraft, dates);
+    return {
+      draft: restored.draft,
+      scheduleNotice: restored.timeUnavailable ? "Your previous time is no longer available. Choose another time." : "",
+    };
+  });
   const [contactErrors, setContactErrors] = useState<Partial<Record<ContactField, string>>>({});
   const { step, serviceId, stylistId, lengthId, dateId, time, details, cancelled } = draft;
   const heading = useRef<HTMLHeadingElement>(null);
   const previousView = useRef({ step, cancelled });
 
-  function updateDraft(changes: Partial<BookingDraft>) {
-    setDraft((current) => ({ ...current, ...changes }));
+  function updateDraft(changes: Partial<BookingDraft>, notice?: string) {
+    setBooking((current) => ({
+      draft: { ...current.draft, ...changes },
+      scheduleNotice: notice ?? current.scheduleNotice,
+    }));
   }
 
   useEffect(() => {
@@ -104,19 +112,20 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
 
   function updateService(selected: string) {
     if (selected === serviceId) return;
-    if (dateId) setScheduleNotice("The service changed. Select a new date and time.");
     updateDraft({
       serviceId: selected,
       stylistId: stylist?.services.includes(selected) ? stylistId : "",
       dateId: "",
       time: "",
-    });
+    }, dateId ? "The service changed. Select a new date and time." : undefined);
   }
 
   function updateStylist(selected: string) {
     if (selected === stylistId) return;
-    if (dateId) setScheduleNotice("The stylist changed. Select a new date and time.");
-    updateDraft({ stylistId: selected, dateId: "", time: "" });
+    updateDraft(
+      { stylistId: selected, dateId: "", time: "" },
+      dateId ? "The stylist changed. Select a new date and time." : undefined,
+    );
   }
 
   function advance(event: FormEvent<HTMLFormElement>) {
@@ -165,7 +174,7 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
         {cancelled ? <p className="fine-print">{t("Cancelled")}</p> : (
           <>
             {appointmentTime && <p className="fine-print booking-selected-time">{appointmentTime}</p>}
-            <p className="fine-print booking-notice" role="status">{t(scheduleNotice)}</p>
+            <p className="fine-print booking-notice" id="booking-schedule-notice" role="status">{t(scheduleNotice)}</p>
             {service && (
               <details className="booking-price-details">
                 <summary>{t("Price breakdown")}</summary>
@@ -205,8 +214,10 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
                 </fieldset>
                 <label className="booking-length">{t("Hair length")}
                   <select value={lengthId} onChange={(event) => {
-                    if (time) setScheduleNotice("The hair length changed. Select a new time.");
-                    updateDraft({ lengthId: event.target.value, time: "" });
+                    updateDraft(
+                      { lengthId: event.target.value, time: "" },
+                      time ? "The hair length changed. Select a new time." : undefined,
+                    );
                   }}>
                     {lengths.map((item) => <option value={item.id} key={item.id}>{t(item.name)}</option>)}
                   </select>
@@ -234,7 +245,7 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
             {step === 2 && (
               <>
                 <p className="fine-print">{t("Sample availability · Hong Kong time")}</p>
-                <fieldset className="slot-group">
+                <fieldset className="slot-group" aria-describedby={scheduleNotice ? "booking-schedule-notice" : undefined}>
                   <legend>{t("Available dates")}</legend>
                   <div className="slot-grid">
                     {dates.map((item) => (
@@ -251,8 +262,7 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
                     <div className="slot-grid">
                       {sampleTimeSlots.map((slot) => (
                         <button key={slot} type="button" className="slot" aria-pressed={time === slot} disabled={!timeIsOpen(slot, date.weekday, duration)} onClick={() => {
-                          setScheduleNotice("");
-                          updateDraft({ time: slot });
+                          updateDraft({ time: slot }, "");
                         }}>{slot}</button>
                       ))}
                     </div>
@@ -315,7 +325,6 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
               <>
                 <p>{t("Your sample appointment is set for")} <strong>{appointmentTime}</strong>{language === "en" ? "." : "。"}</p>
                 <p>{t("Preview only. No reservation or email is sent.")}</p>
-                <InstagramBookingLink className="text-link" />
                 <div className="form-actions">
                   <button type="button" className="button button-outline" onClick={() => { updateDraft({ dateId: "", time: "", step: 2 }); }}>{t("Reschedule preview")}</button>
                   <button type="button" className="text-link" onClick={() => updateDraft({ cancelled: true, details: emptyDetails })}>{t("Cancel preview")}</button>
@@ -323,7 +332,7 @@ function BookingForm({ storageKey, initialService, initialStylist, look }: {
               </>
             )}
             <div className="form-actions">
-              <button type="button" className="text-link" onClick={() => setDraft(initialDraft)}>{t("Start a new preview")}</button>
+              <button type="button" className="text-link" onClick={() => setBooking({ draft: initialDraft, scheduleNotice: "" })}>{t("Start a new preview")}</button>
               <Link className="text-link" href="/">{t("Return home")}</Link>
             </div>
           </div>

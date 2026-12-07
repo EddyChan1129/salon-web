@@ -41,28 +41,34 @@ export type BookingDraft = {
   cancelled: boolean;
 };
 
-export function restoreDraft(key: string, initial: BookingDraft, dates: ReturnType<typeof sampleDates>): BookingDraft {
+export function restoreDraft(key: string, initial: BookingDraft, dates: ReturnType<typeof sampleDates>): {
+  draft: BookingDraft;
+  timeUnavailable: boolean;
+} {
+  const fallback = { draft: initial, timeUnavailable: false };
   try {
     const draft = JSON.parse(sessionStorage.getItem(key) ?? "null") as BookingDraft | null;
-    if (!draft || !Number.isInteger(draft.step) || draft.step < 0 || draft.step > 5) return initial;
-    if ([draft.serviceId, draft.stylistId, draft.lengthId, draft.dateId, draft.time].some((value) => typeof value !== "string")) return initial;
-    if (!draft.details || Object.keys(emptyDetails).some((field) => typeof draft.details[field as keyof typeof emptyDetails] !== "string")) return initial;
-    if (typeof draft.cancelled !== "boolean") return initial;
+    if (!draft || !Number.isInteger(draft.step) || draft.step < 0 || draft.step > 5) return fallback;
+    if ([draft.serviceId, draft.stylistId, draft.lengthId, draft.dateId, draft.time].some((value) => typeof value !== "string")) return fallback;
+    if (!draft.details || Object.keys(emptyDetails).some((field) => typeof draft.details[field as keyof typeof emptyDetails] !== "string")) return fallback;
+    if (typeof draft.cancelled !== "boolean") return fallback;
 
     const service = services.find((item) => item.id === draft.serviceId);
     const stylist = stylists.find((item) => item.id === draft.stylistId);
     const length = lengths.find((item) => item.id === draft.lengthId);
-    if ((!service && (draft.serviceId || draft.step > 0)) || !length) return initial;
-    if (draft.stylistId && (!stylist || (service && !stylist.services.includes(service.id)))) return initial;
-    if (draft.cancelled && draft.step === 5) return draft;
+    if ((!service && (draft.serviceId || draft.step > 0)) || !length) return fallback;
+    if (draft.stylistId && (!stylist || (service && !stylist.services.includes(service.id)))) return fallback;
+    if (draft.cancelled && draft.step === 5) return { draft, timeUnavailable: false };
 
-    const date = dates.find((item) => item.id === draft.dateId);
-    if (date && scheduleIsOpen(date.weekday, draft.stylistId)) {
-      if (service && timeIsOpen(draft.time, date.weekday, service.duration + length.minutes)) return draft;
-      return { ...draft, step: Math.min(draft.step, 2), time: "" };
+    const date = dates.find((item) => item.id === draft.dateId && scheduleIsOpen(item.weekday, draft.stylistId));
+    if (date && service && timeIsOpen(draft.time, date.weekday, service.duration + length.minutes)) {
+      return { draft, timeUnavailable: false };
     }
-    return { ...draft, step: Math.min(draft.step, 2), dateId: "", time: "" };
+    return {
+      draft: { ...draft, step: Math.min(draft.step, 2), dateId: date?.id ?? "", time: "" },
+      timeUnavailable: Boolean(draft.time),
+    };
   } catch {
-    return initial;
+    return fallback;
   }
 }

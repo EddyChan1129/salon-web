@@ -1,34 +1,35 @@
 import { Copy } from "../components/language";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeading } from "../components/editorial";
 import { salon } from "../salon";
 
-export const metadata: Metadata = { title: "到訪及聯絡" };
+export const metadata: Metadata = { title: "到訪資訊" };
 
-const mapEmbedUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d472510.8377434733!2d113.56094328906246!3d22.297266099999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x340400f287367ffb%3A0x78cc957ef402a685!2z5aW95Yip5pmC5aSn5buI!5e0!3m2!1sen!2sca!4v1796406118115!5m2!1sen!2sca";
-const directionsUrl = "https://www.google.com/maps/dir/?api=1&destination=Honytex%20Building%2C%2022%20Ashley%20Road%2C%20Tsim%20Sha%20Tsui";
+const mapEmbedUrl = "https://maps.google.com/maps?q=Hong%20Kong&output=embed";
+const mapUrl = "https://www.google.com/maps/search/?api=1&query=Hong%20Kong";
 
 export default function Access() {
   return (
     <main id="main" tabIndex={-1}>
-      <PageHeading label="Access & contact"><Copy text="Visit" /> <em>{salon.name}</em></PageHeading>
+      <PageHeading><Copy text="Access" /></PageHeading>
       <div className="frame access-layout">
         <dl className="detail-list">
           <div>
-            <dt><Copy text="Address & map" /></dt>
+            <dt><Copy text="Sample location" /></dt>
             <dd>
-              <Copy text="4/F & 8/F, Honytex Building, 22 Ashley Road, Tsim Sha Tsui" />
+              <Copy text="Hong Kong" />
               <br />
-              <a href={directionsUrl}><Copy text="Get directions on Google Maps" /></a>
+              <a href={mapUrl}><Copy text="Open in Google Maps" /></a>
             </dd>
           </div>
           <div>
-            <dt><Copy text="Opening hours" /></dt>
-            <dd>11:00–21:00</dd>
+            <dt><Copy text="Sample opening hours" /></dt>
+            <dd>10:00–19:00</dd>
           </div>
           <div>
             <dt><Copy text="Booking" /></dt>
-            <dd><a href={salon.instagramUrl}><Copy text="DM @shiftlab.salon on Instagram" /></a></dd>
+            <dd><Link href="/booking"><Copy text="Booking demo" /></Link></dd>
           </div>
         </dl>
         <iframe
